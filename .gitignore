@@ -37,4 +37,3 @@ out/
 .vscode/
 
 ### Spring Boot local secrets ###
-src/main/resources/application.properties
