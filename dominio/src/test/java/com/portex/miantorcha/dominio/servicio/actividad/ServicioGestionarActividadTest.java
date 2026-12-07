@@ -1,0 +1,118 @@
+package com.portex.miantorcha.dominio.servicio.actividad;
+
+import com.portex.miantorcha.dominio.modelo.dto.DtoActividad;
+import com.portex.miantorcha.dominio.modelo.dto.DtoAntorcha;
+import com.portex.miantorcha.dominio.modelo.dto.DtoProgresoAntorcha;
+import com.portex.miantorcha.dominio.modelo.entidad.Actividad;
+import com.portex.miantorcha.dominio.modelo.entidad.EstadoActividad;
+import com.portex.miantorcha.dominio.modelo.fabrica.FabricaAntorcha;
+import com.portex.miantorcha.dominio.puerto.dao.DaoActividad;
+import com.portex.miantorcha.dominio.puerto.dao.DaoAntorcha;
+import com.portex.miantorcha.dominio.puerto.repositorio.RepositorioActividad;
+import com.portex.miantorcha.dominio.puerto.repositorio.RepositorioHistoricoPuntos;
+import com.portex.miantorcha.dominio.servicio.antorcha.ServicioActualizarAntorcha;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class ServicioGestionarActividadTest {
+
+    private static final String ID_USUARIO = "usuario-1";
+
+    private DaoActividad daoActividad;
+    private DaoAntorcha daoAntorcha;
+    private RepositorioActividad repositorioActividad;
+    private RepositorioHistoricoPuntos repositorioHistoricoPuntos;
+    private ServicioActualizarAntorcha servicioActualizarAntorcha;
+    private ServicioGestionarActividad servicio;
+
+    @BeforeEach
+    void setUp() {
+        daoActividad = mock(DaoActividad.class);
+        daoAntorcha = mock(DaoAntorcha.class);
+        repositorioActividad = mock(RepositorioActividad.class);
+        repositorioHistoricoPuntos = mock(RepositorioHistoricoPuntos.class);
+        servicioActualizarAntorcha = mock(ServicioActualizarAntorcha.class);
+        servicio = new ServicioGestionarActividad(daoActividad, daoAntorcha, repositorioActividad,
+                repositorioHistoricoPuntos, servicioActualizarAntorcha, new FabricaAntorcha());
+        when(daoAntorcha.consultarPorUsuarioId(ID_USUARIO))
+                .thenReturn(new DtoAntorcha(1L, 0, ID_USUARIO));
+        when(daoAntorcha.consultarProgresoAntorcha(ID_USUARIO))
+                .thenReturn(new DtoProgresoAntorcha(0, 0, 0, 100));
+    }
+
+    @Test
+    void alCompletarActividadAcumulaSusPuntosEnElHistorico() {
+        Long idActividad = 7L;
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.POR_HACER, LocalDate.now()));
+        when(repositorioHistoricoPuntos.registrar(ID_USUARIO, "ACTIVIDAD_HECHA",
+                idActividad.toString(), 6, 0)).thenReturn(true);
+
+        servicio.cambiarEstado(actividad(idActividad, EstadoActividad.HECHO, LocalDate.now(), 6));
+
+        verify(repositorioHistoricoPuntos).registrar(ID_USUARIO, "ACTIVIDAD_HECHA",
+                idActividad.toString(), 6, 0);
+        verify(servicioActualizarAntorcha).ejecutar(any());
+    }
+
+    @Test
+    void penalizaUnaActividadVencidaConCuatroPuntos() {
+        LocalDate hoy = LocalDate.now();
+        when(daoActividad.consultarPendientesVencidas(hoy)).thenReturn(List.of(
+                actividadDto(8L, EstadoActividad.POR_HACER, hoy.minusDays(1))));
+        when(repositorioHistoricoPuntos.registrar(ID_USUARIO, "ACTIVIDAD_VENCIDA",
+                "8", 0, 4)).thenReturn(true);
+
+        servicio.procesarActividadesVencidas(hoy);
+
+        verify(repositorioHistoricoPuntos).registrar(ID_USUARIO, "ACTIVIDAD_VENCIDA", "8", 0, 4);
+        verify(servicioActualizarAntorcha).ejecutar(any());
+    }
+
+    @Test
+    void evitaRecalcularSiLaPenalizacionYaEstabaRegistrada() {
+        LocalDate hoy = LocalDate.now();
+        when(daoActividad.consultarPendientesVencidas(hoy)).thenReturn(List.of(
+                actividadDto(8L, EstadoActividad.POR_HACER, hoy.minusDays(1))));
+        when(repositorioHistoricoPuntos.registrar(ID_USUARIO, "ACTIVIDAD_VENCIDA",
+                "8", 0, 4)).thenReturn(false);
+
+        servicio.procesarActividadesVencidas(hoy);
+
+        verify(servicioActualizarAntorcha, never()).ejecutar(any());
+    }
+
+    @Test
+    void penalizaDiezPuntosSiNoHuboActividadHechaEnLaSemana() {
+        LocalDate finSemana = LocalDate.of(2026, 12, 5);
+        when(daoAntorcha.consultarUsuariosSinActividadHecha(
+                finSemana.minusDays(6), finSemana)).thenReturn(List.of(ID_USUARIO));
+        when(repositorioHistoricoPuntos.registrar(ID_USUARIO, "INACTIVIDAD_SEMANAL",
+                finSemana.toString(), 0, 10)).thenReturn(true);
+
+        servicio.penalizarUsuariosSinActividad(finSemana.minusDays(6), finSemana);
+
+        verify(repositorioHistoricoPuntos).registrar(ID_USUARIO, "INACTIVIDAD_SEMANAL",
+                finSemana.toString(), 0, 10);
+        verify(servicioActualizarAntorcha).ejecutar(any());
+    }
+
+    private DtoActividad actividadDto(Long id, EstadoActividad estado, LocalDate fecha) {
+        return new DtoActividad(id, ID_USUARIO, 1L, "OTRO", "Otro", null, estado.getValor(),
+                fecha, false, null);
+    }
+
+    private Actividad actividad(Long id, EstadoActividad estado, LocalDate fecha, int puntos) {
+        return new Actividad(id, ID_USUARIO, 1L, "OTRO", "Otro", estado,
+                fecha, false, null, puntos);
+    }
+}
