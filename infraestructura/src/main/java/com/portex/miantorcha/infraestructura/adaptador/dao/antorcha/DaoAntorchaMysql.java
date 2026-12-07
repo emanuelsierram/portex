@@ -7,6 +7,7 @@ import com.portex.miantorcha.dominio.puerto.dao.DaoAntorcha;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -61,9 +62,10 @@ public class DaoAntorchaMysql implements DaoAntorcha {
                 "(SELECT puntos_minimos FROM mi_antorcha.niveles_antorcha " +
                 "WHERE puntos_minimos > puntos.total_puntos ORDER BY puntos_minimos ASC LIMIT 1) " +
                 "AS puntos_siguiente_nivel " +
-                "FROM (SELECT COALESCE(SUM(puntos), 0) AS total_puntos " +
-                "FROM mi_antorcha.actividades " +
-                "WHERE id_usuario = :idUsuario AND estado = 'HECHO') puntos";
+                "FROM (SELECT COALESCE((SELECT puntos_disponibles " +
+                "FROM mi_antorcha.historial_puntos_antorcha " +
+                "WHERE id_antorcha = antorcha.id ORDER BY id DESC LIMIT 1), 0) AS total_puntos " +
+                "FROM mi_antorcha.antorcha antorcha WHERE id_usuario = :idUsuario) puntos";
         MapSqlParameterSource parametros = new MapSqlParameterSource("idUsuario", idUsuario);
         return jdbcTemplate.getNamedParameterJdbcTemplate().queryForObject(sql, parametros,
                 (rs, rowNum) -> new DtoProgresoAntorcha(
@@ -71,5 +73,18 @@ public class DaoAntorchaMysql implements DaoAntorcha {
                         rs.getInt("nivel"),
                         rs.getInt("puntos_minimos_nivel"),
                         rs.getObject("puntos_siguiente_nivel", Integer.class)));
+    }
+
+    @Override
+    public List<String> consultarUsuariosSinActividadHecha(LocalDate fechaInicio, LocalDate fechaFin) {
+        String sql = "SELECT antorcha.id_usuario FROM mi_antorcha.antorcha antorcha " +
+                "WHERE NOT EXISTS (SELECT 1 FROM mi_antorcha.actividades actividad " +
+                "WHERE actividad.id_usuario = antorcha.id_usuario AND actividad.estado = 'HECHO' " +
+                "AND actividad.fecha_realizacion BETWEEN :fechaInicio AND :fechaFin)";
+        MapSqlParameterSource parametros = new MapSqlParameterSource()
+                .addValue("fechaInicio", fechaInicio)
+                .addValue("fechaFin", fechaFin);
+        return jdbcTemplate.getNamedParameterJdbcTemplate().query(sql, parametros,
+                (rs, rowNum) -> rs.getString("id_usuario"));
     }
 }

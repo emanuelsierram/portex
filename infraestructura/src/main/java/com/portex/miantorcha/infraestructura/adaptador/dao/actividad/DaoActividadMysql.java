@@ -7,6 +7,7 @@ import com.portex.miantorcha.dominio.puerto.dao.DaoActividad;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -46,6 +47,13 @@ public class DaoActividadMysql implements DaoActividad {
         return jdbcTemplate.getNamedParameterJdbcTemplate().query(sqlBase()
                         + " WHERE a.id_usuario = :idUsuario ORDER BY a.fecha_realizacion DESC, a.id DESC",
                 new MapSqlParameterSource("idUsuario", idUsuario), new MapeoActividad());
+    }
+
+    @Override
+    public List<DtoActividad> consultarPendientesVencidas(LocalDate fecha) {
+        return jdbcTemplate.getNamedParameterJdbcTemplate().query(sqlBase()
+                        + " WHERE a.estado <> 'HECHO' AND a.fecha_realizacion < :fecha",
+                new MapSqlParameterSource("fecha", fecha), new MapeoActividad());
     }
 
     private String sqlBase() {

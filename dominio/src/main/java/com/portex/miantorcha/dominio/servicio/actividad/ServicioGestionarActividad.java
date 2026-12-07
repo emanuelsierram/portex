@@ -9,27 +9,38 @@ import com.portex.miantorcha.dominio.modelo.fabrica.FabricaAntorcha;
 import com.portex.miantorcha.dominio.puerto.dao.DaoActividad;
 import com.portex.miantorcha.dominio.puerto.dao.DaoAntorcha;
 import com.portex.miantorcha.dominio.puerto.repositorio.RepositorioActividad;
+import com.portex.miantorcha.dominio.puerto.repositorio.RepositorioHistoricoPuntos;
 import com.portex.miantorcha.dominio.servicio.antorcha.ServicioActualizarAntorcha;
 
+import java.time.LocalDate;
+import java.util.List;
 
 public class ServicioGestionarActividad {
 
     private static final int PORCENTAJE_PROGRESO_MINIMO = 0;
     private static final int PORCENTAJE_PROGRESO_MAXIMO = 100;
+    private static final int PUNTOS_POR_ACTIVIDAD_VENCIDA = 4;
+    private static final int PUNTOS_POR_INACTIVIDAD_SEMANAL = 10;
+    private static final String EVENTO_ACTIVIDAD_HECHA = "ACTIVIDAD_HECHA";
+    private static final String EVENTO_ACTIVIDAD_VENCIDA = "ACTIVIDAD_VENCIDA";
+    private static final String EVENTO_INACTIVIDAD_SEMANAL = "INACTIVIDAD_SEMANAL";
 
     private final DaoActividad daoActividad;
     private final DaoAntorcha daoAntorcha;
     private final RepositorioActividad repositorioActividad;
+    private final RepositorioHistoricoPuntos repositorioHistoricoPuntos;
     private final ServicioActualizarAntorcha servicioActualizarAntorcha;
     private final FabricaAntorcha fabricaAntorcha;
 
     public ServicioGestionarActividad(DaoActividad daoActividad, DaoAntorcha daoAntorcha,
                                       RepositorioActividad repositorioActividad,
+                                      RepositorioHistoricoPuntos repositorioHistoricoPuntos,
                                       ServicioActualizarAntorcha servicioActualizarAntorcha,
                                       FabricaAntorcha fabricaAntorcha) {
         this.daoActividad = daoActividad;
         this.daoAntorcha = daoAntorcha;
         this.repositorioActividad = repositorioActividad;
+        this.repositorioHistoricoPuntos = repositorioHistoricoPuntos;
         this.servicioActualizarAntorcha = servicioActualizarAntorcha;
         this.fabricaAntorcha = fabricaAntorcha;
     }
@@ -43,7 +54,12 @@ public class ServicioGestionarActividad {
         if (EstadoActividad.HECHO.getValor().equals(actual.getEstado())) {
             throw new IllegalArgumentException("Una actividad HECHA no se puede editar");
         }
+        boolean puntosActualizados = aplicarPenalizacionPorVencimiento(actual.getIdUsuario(), actual.getId(),
+                actual.getFechaRealizacion(), LocalDate.now());
         repositorioActividad.actualizar(actividad);
+        if (puntosActualizados) {
+            recalcularAntorcha(actividad.getIdUsuario());
+        }
     }
 
     public void cambiarEstado(Actividad actividad) {
@@ -57,17 +73,54 @@ public class ServicioGestionarActividad {
             throw new IllegalArgumentException("Una actividad HECHA no puede cambiar de estado");
         }
         repositorioActividad.actualizar(actividad);
+        boolean puntosActualizados = aplicarPenalizacionPorVencimiento(
+                actividad.getIdUsuario(), actividad.getId(), actual.getFechaRealizacion(), LocalDate.now());
         if (nuevoEstado == EstadoActividad.HECHO) {
+            puntosActualizados |= repositorioHistoricoPuntos.registrar(actividad.getIdUsuario(),
+                    EVENTO_ACTIVIDAD_HECHA, actividad.getId().toString(), actividad.getPuntos(), 0);
+        }
+        if (puntosActualizados) {
             recalcularAntorcha(actividad.getIdUsuario());
         }
     }
 
     public void eliminar(Actividad actividad) {
         DtoActividad actual = actividadPropia(actividad.getId(), actividad.getIdUsuario());
+        boolean puntosActualizados = !EstadoActividad.HECHO.getValor().equals(actual.getEstado())
+                && aplicarPenalizacionPorVencimiento(actual.getIdUsuario(), actual.getId(),
+                actual.getFechaRealizacion(), LocalDate.now());
         repositorioActividad.eliminar(actividad.getId());
-        if (EstadoActividad.HECHO.getValor().equals(actual.getEstado())) {
+        if (puntosActualizados) {
             recalcularAntorcha(actividad.getIdUsuario());
         }
+    }
+
+    public void procesarActividadesVencidas(LocalDate fechaActual) {
+        List<DtoActividad> actividadesVencidas = daoActividad.consultarPendientesVencidas(fechaActual);
+        for (DtoActividad actividad : actividadesVencidas) {
+            if (aplicarPenalizacionPorVencimiento(actividad.getIdUsuario(), actividad.getId(),
+                    actividad.getFechaRealizacion(), fechaActual)) {
+                recalcularAntorcha(actividad.getIdUsuario());
+            }
+        }
+    }
+
+    public void penalizarUsuariosSinActividad(LocalDate fechaInicio, LocalDate fechaFin) {
+        for (String idUsuario : daoAntorcha.consultarUsuariosSinActividadHecha(fechaInicio, fechaFin)) {
+            if (repositorioHistoricoPuntos.registrar(idUsuario, EVENTO_INACTIVIDAD_SEMANAL,
+                    fechaFin.toString(), 0, PUNTOS_POR_INACTIVIDAD_SEMANAL)) {
+                recalcularAntorcha(idUsuario);
+            }
+        }
+    }
+
+    private boolean aplicarPenalizacionPorVencimiento(String idUsuario, Long idActividad,
+                                                       LocalDate fechaRealizacion, LocalDate fechaActual) {
+        if (!fechaRealizacion.isBefore(fechaActual)) {
+            return false;
+        }
+        return repositorioHistoricoPuntos.registrar(idUsuario, EVENTO_ACTIVIDAD_VENCIDA,
+                idActividad.toString(), 0, PUNTOS_POR_ACTIVIDAD_VENCIDA);
     }
 
     private void recalcularAntorcha(String idUsuario) {

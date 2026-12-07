@@ -16,6 +16,7 @@ import com.portex.miantorcha.dominio.servicio.actividad.ServicioGestionarActivid
 import com.portex.miantorcha.dominio.puerto.dao.DaoActividad;
 import com.portex.miantorcha.dominio.puerto.notificador.PublicadorAntorcha;
 import com.portex.miantorcha.dominio.puerto.repositorio.RepositorioAntorcha;
+import com.portex.miantorcha.dominio.puerto.repositorio.RepositorioHistoricoPuntos;
 import com.portex.miantorcha.dominio.modelo.fabrica.FabricaAntorcha;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -40,10 +41,11 @@ public class BeanServicioAntorcha {
             DaoActividad daoActividad,
             com.portex.miantorcha.dominio.puerto.dao.DaoAntorcha daoAntorcha,
             com.portex.miantorcha.dominio.puerto.repositorio.RepositorioActividad repositorioActividad,
+            RepositorioHistoricoPuntos repositorioHistoricoPuntos,
             ServicioActualizarAntorcha servicioActualizarAntorcha,
             FabricaAntorcha fabricaAntorcha) {
         return new ServicioGestionarActividad(daoActividad, daoAntorcha, repositorioActividad,
-                servicioActualizarAntorcha, fabricaAntorcha);
+                repositorioHistoricoPuntos, servicioActualizarAntorcha, fabricaAntorcha);
     }
 
     @Bean
