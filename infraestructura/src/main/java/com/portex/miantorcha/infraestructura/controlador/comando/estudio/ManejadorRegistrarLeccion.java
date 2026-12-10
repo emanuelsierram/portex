@@ -64,6 +64,7 @@ public class ManejadorRegistrarLeccion {
         comando.setIdGrupo(dto.getIdGrupo());
         comando.setFrecuencia(dto.getFrecuencia());
         comando.setFechaInicializacion(dto.getFechaInicializacion());
+        comando.setEdad(dto.getEdad());
         return comando;
     }
 }

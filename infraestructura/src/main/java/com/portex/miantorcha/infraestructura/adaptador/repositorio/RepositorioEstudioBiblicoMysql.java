@@ -18,8 +18,8 @@ public class RepositorioEstudioBiblicoMysql implements RepositorioEstudioBiblico
 
     @Override
     public Long crear(EstudioBiblico estudioBiblico) {
-        String sql = "INSERT INTO mi_antorcha.estudio_biblico (id, nombre_persona, telefono_persona, direccion_persona, estado, leccion, id_usuario_asignado, persona_que_reporta, id_grupo, frecuencia, fecha_inicializacion) " +
-                "VALUES (:id, :nombrePersona, :telefonoPersona, :direccionPersona, :estado, :leccion, :idUsuarioAsignado, :personaQueReporta, :idGrupo, :frecuencia, :fechaInicializacion)";
+        String sql = "INSERT INTO mi_antorcha.estudio_biblico (id, nombre_persona, telefono_persona, direccion_persona, estado, leccion, id_usuario_asignado, persona_que_reporta, id_grupo, frecuencia, fecha_inicializacion, edad) " +
+                "VALUES (:id, :nombrePersona, :telefonoPersona, :direccionPersona, :estado, :leccion, :idUsuarioAsignado, :personaQueReporta, :idGrupo, :frecuencia, :fechaInicializacion, :edad)";
         return this.jdbcTemplate.crear(estudioBiblico, sql);
     }
 
@@ -28,7 +28,7 @@ public class RepositorioEstudioBiblicoMysql implements RepositorioEstudioBiblico
         String sql = "UPDATE mi_antorcha.estudio_biblico SET nombre_persona = :nombrePersona, telefono_persona = :telefonoPersona, " +
                 "direccion_persona = :direccionPersona, estado = :estado, leccion = :leccion, " +
                 "id_usuario_asignado = :idUsuarioAsignado, persona_que_reporta = :personaQueReporta, id_grupo = :idGrupo, " +
-                "frecuencia = :frecuencia, fecha_inicializacion = :fechaInicializacion " +
+                "frecuencia = :frecuencia, fecha_inicializacion = :fechaInicializacion, edad = :edad " +
                 "WHERE id = :id";
 
         this.jdbcTemplate.actualizar(estudioBiblico, sql);

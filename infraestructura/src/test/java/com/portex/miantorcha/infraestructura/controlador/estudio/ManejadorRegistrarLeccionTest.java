@@ -51,6 +51,7 @@ class ManejadorRegistrarLeccionTest {
         dto.setIdUsuarioAsignado(idUsuarioAsignado);
         dto.setFrecuencia("Semanal");
         dto.setFechaInicializacion(fechaInicializacion);
+        dto.setEdad(42);
 
         when(daoEstudioBiblico.consultarPorId(idEstudio)).thenReturn(dto);
 
@@ -66,6 +67,7 @@ class ManejadorRegistrarLeccionTest {
                 idUsuarioAsignado.equals(estudio.getIdUsuarioAsignado())
                         && "Semanal".equals(estudio.getFrecuencia())
                         && fechaInicializacion.equals(estudio.getFechaInicializacion())
+                        && Integer.valueOf(42).equals(estudio.getEdad())
                         && Integer.valueOf(1).equals(estudio.getLeccion())
         ));
     }

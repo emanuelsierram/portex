@@ -30,6 +30,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.security.core.userdetails.User;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -131,6 +132,8 @@ public class ComandoControladorEstudioBiblicoTest {
         comando.setDireccionPersona("Avenida Siempreviva 742");
         comando.setEstado("en curso");
         comando.setIdGrupo(1L);
+        comando.setFrecuencia("Semanal");
+        comando.setFechaInicializacion(LocalDate.of(2026, 10, 20));
 
         // Act & Assert
         mockMvc.perform(put("/api/estudios-biblicos/" + idEstudio)

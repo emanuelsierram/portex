@@ -17,6 +17,7 @@ public class ComandoEstudioBiblicoTestDataBuilder {
     private Long idGrupo;
     private String frecuencia;
     private LocalDate fechaInicializacion;
+    private Integer edad;
 
     public ComandoEstudioBiblicoTestDataBuilder() {
         this.id = 1L;
@@ -29,6 +30,7 @@ public class ComandoEstudioBiblicoTestDataBuilder {
         this.idGrupo = 5L;
         this.frecuencia = "Semanal";
         this.fechaInicializacion = LocalDate.of(2026, 10, 20);
+        this.edad = 30;
     }
 
     public ComandoEstudioBiblicoTestDataBuilder conDireccionPersona(String direccionPersona) {
@@ -48,6 +50,7 @@ public class ComandoEstudioBiblicoTestDataBuilder {
         comando.setIdGrupo(this.idGrupo);
         comando.setFrecuencia(this.frecuencia);
         comando.setFechaInicializacion(this.fechaInicializacion);
+        comando.setEdad(this.edad);
         return comando;
     }
 }

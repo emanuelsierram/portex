@@ -22,7 +22,8 @@ public class FabricaEstudioBiblico {
                 comando.getIdGrupo(),
                 comando.getFrecuencia(),
                 comando.getFechaInicializacion(),
-                null
+                null,
+                comando.getEdad()
         );
     }
 }
