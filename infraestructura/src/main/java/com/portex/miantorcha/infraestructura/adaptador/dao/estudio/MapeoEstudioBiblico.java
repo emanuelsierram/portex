@@ -25,6 +25,7 @@ public class MapeoEstudioBiblico implements RowMapper<DtoEstudioBiblico> {
         dto.setFrecuencia(rs.getString("frecuencia"));
         dto.setFechaInicializacion(rs.getObject("fecha_inicializacion", LocalDate.class));
         dto.setFechaRegistro(rs.getObject("fecha_registro", LocalDateTime.class));
+        dto.setEdad(rs.getObject("edad", Integer.class));
         return dto;
     }
 }

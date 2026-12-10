@@ -23,24 +23,21 @@ public class EstudioBiblico {
     private String frecuencia;
     private LocalDate fechaInicializacion;
     private LocalDateTime fechaRegistro;
-
-    public EstudioBiblico(Long id, String nombrePersona, String telefonoPersona,
-                          String direccionPersona, String estado,
-                          Long idUsuarioAsignado, String personaQueReporta,
-                          Long idGrupo) {
-        this(id, nombrePersona, telefonoPersona, direccionPersona, estado,
-                idUsuarioAsignado, personaQueReporta, idGrupo, null, null, null);
-    }
+    private Integer edad;
 
     public EstudioBiblico(Long id, String nombrePersona, String telefonoPersona,
                           String direccionPersona, String estado,
                           Long idUsuarioAsignado, String personaQueReporta,
                           Long idGrupo, String frecuencia, LocalDate fechaInicializacion,
-                          LocalDateTime fechaRegistro) {
+                          LocalDateTime fechaRegistro, Integer edad) {
 
         // Reglas de negocio: Validaciones obligatorias
         ValidadorArgumento.validarObligatorio(nombrePersona, "El nombre de la persona es obligatorio");
         ValidadorArgumento.validarObligatorio(direccionPersona, "La dirección de la persona es obligatoria");
+        String frecuenciaNormalizada = frecuencia == null || frecuencia.trim().isEmpty()
+                ? null : frecuencia;
+        ValidadorArgumento.validarObligatorio(frecuenciaNormalizada, "La frecuencia del estudio bíblico es obligatoria");
+        ValidadorArgumento.validarObligatorio(fechaInicializacion, "La fecha de inicialización es obligatoria");
 
         this.id = id;
         this.nombrePersona = nombrePersona;
@@ -50,10 +47,10 @@ public class EstudioBiblico {
         this.idUsuarioAsignado = idUsuarioAsignado;
         this.personaQueReporta = personaQueReporta;
         this.idGrupo = idGrupo;
-        this.frecuencia = frecuencia == null || frecuencia.trim().isEmpty()
-                ? null : FrecuenciaEstudioBiblico.desdeValor(frecuencia).getValor();
+        this.frecuencia = FrecuenciaEstudioBiblico.desdeValor(frecuenciaNormalizada).getValor();
         this.fechaInicializacion = fechaInicializacion;
         this.fechaRegistro = fechaRegistro;
+        this.edad = edad;
     }
 
     // Método para inyectar el valor calculado de la lección tras aplicar la lógica

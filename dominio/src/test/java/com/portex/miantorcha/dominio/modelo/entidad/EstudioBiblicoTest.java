@@ -55,6 +55,31 @@ class EstudioBiblicoTest {
     }
 
     @Test
+    void validarFrecuenciaObligatoria() {
+        EstudioBiblicoTestDataBuilder builder = new EstudioBiblicoTestDataBuilder()
+                .conFrecuencia("  ");
+
+        ExcepcionValorObligatorio excepcion = assertThrows(ExcepcionValorObligatorio.class, builder::build);
+        assertEquals("La frecuencia del estudio bíblico es obligatoria", excepcion.getMessage());
+    }
+
+    @Test
+    void validarFechaInicializacionObligatoria() {
+        EstudioBiblicoTestDataBuilder builder = new EstudioBiblicoTestDataBuilder()
+                .conFechaInicializacion(null);
+
+        ExcepcionValorObligatorio excepcion = assertThrows(ExcepcionValorObligatorio.class, builder::build);
+        assertEquals("La fecha de inicialización es obligatoria", excepcion.getMessage());
+    }
+
+    @Test
+    void conservarEdad() {
+        EstudioBiblico estudio = new EstudioBiblicoTestDataBuilder().conEdad(42).build();
+
+        assertEquals(42, estudio.getEdad());
+    }
+
+    @Test
     void validarNombreObligatorio() {
         // Arrange
         EstudioBiblicoTestDataBuilder builder = new EstudioBiblicoTestDataBuilder().conNombrePersona(null);

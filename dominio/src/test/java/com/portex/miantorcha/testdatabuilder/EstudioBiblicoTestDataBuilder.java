@@ -16,6 +16,7 @@ public class EstudioBiblicoTestDataBuilder {
     private Long idGrupo;
     private String frecuencia;
     private LocalDate fechaInicializacion;
+    private Integer edad;
 
     public EstudioBiblicoTestDataBuilder() {
         this.id = 1L;
@@ -28,6 +29,7 @@ public class EstudioBiblicoTestDataBuilder {
         this.idGrupo = 50L;
         this.frecuencia = "Semanal";
         this.fechaInicializacion = LocalDate.of(2026, 10, 20);
+        this.edad = 30;
     }
 
     public EstudioBiblicoTestDataBuilder conNombrePersona(String nombrePersona) {
@@ -60,9 +62,14 @@ public class EstudioBiblicoTestDataBuilder {
         return this;
     }
 
+    public EstudioBiblicoTestDataBuilder conEdad(Integer edad) {
+        this.edad = edad;
+        return this;
+    }
+
     public EstudioBiblico build() {
         return new EstudioBiblico(id, nombrePersona, telefonoPersona, direccionPersona,
                 estado, idUsuarioAsignado, personaQueReporta, idGrupo, frecuencia,
-                fechaInicializacion, null);
+                fechaInicializacion, null, edad);
     }
 }

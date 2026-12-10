@@ -27,5 +27,6 @@ public class DtoEstudioBiblico {
     private String frecuencia;
     private LocalDate fechaInicializacion;
     private LocalDateTime fechaRegistro;
+    private Integer edad;
 
 }

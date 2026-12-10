@@ -18,5 +18,6 @@ public class ComandoEstudioBiblico {
     private Long idGrupo;
     private String frecuencia;
     private LocalDate fechaInicializacion;
+    private Integer edad;
 
 }
