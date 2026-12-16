@@ -29,6 +29,10 @@ public class SeguridadMiembro {
                 && miembro.getUsuarioId().equals(authentication.getName());
     }
 
+    public boolean puedeGestionarPorId(Long id, Authentication authentication) {
+        return puedeConsultarPorId(id, authentication);
+    }
+
     public boolean puedeConsultarPorUsuarioId(String usuarioId, Authentication authentication) {
         if (usuarioId == null || authentication == null || !authentication.isAuthenticated()) {
             return false;

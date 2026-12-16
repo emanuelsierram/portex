@@ -46,6 +46,15 @@ public class ClienteUsuario {
         restTemplate.delete("/usuarios/{usuario}/roles/{rol}", usuario, rol);
     }
 
+    public void desactivar(String usuario) {
+        restTemplate.postForObject(
+                "/usuarios/{usuario}/desactivar",
+                null,
+                Void.class,
+                usuario
+        );
+    }
+
     public void eliminar(String usuario) {
         restTemplate.delete("/usuarios/{usuario}", usuario);
     }
