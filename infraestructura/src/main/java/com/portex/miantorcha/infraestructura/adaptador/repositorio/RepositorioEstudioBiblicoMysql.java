@@ -65,4 +65,13 @@ public class RepositorioEstudioBiblicoMysql implements RepositorioEstudioBiblico
         MapSqlParameterSource parametros = new MapSqlParameterSource("idLeccion", idLeccion);
         this.jdbcTemplate.getNamedParameterJdbcTemplate().update(sql, parametros);
     }
+
+    @Override
+    public void actualizarContadorLecciones(Long idEstudioBiblico, Integer cantidadLecciones) {
+        String sql = "UPDATE mi_antorcha.estudio_biblico SET leccion = :cantidadLecciones WHERE id = :idEstudioBiblico";
+        MapSqlParameterSource parametros = new MapSqlParameterSource()
+                .addValue("cantidadLecciones", cantidadLecciones)
+                .addValue("idEstudioBiblico", idEstudioBiblico);
+        this.jdbcTemplate.getNamedParameterJdbcTemplate().update(sql, parametros);
+    }
 }

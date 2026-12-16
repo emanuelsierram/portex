@@ -9,6 +9,7 @@ import com.portex.miantorcha.dominio.servicio.estudio.ServicioActualizarLeccionE
 import com.portex.miantorcha.dominio.servicio.estudio.ServicioEliminarLeccionEstudio;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import java.time.LocalDateTime;
 
@@ -53,10 +54,23 @@ class ServicioGestionarLeccionEstudioTest {
     @Test
     void eliminaLeccionDelEstudioIndicado() {
         when(dao.consultarLeccionPorId(7L)).thenReturn(dtoLeccion(7L, 3L));
+        when(dao.contarLeccionesPorEstudio(3L)).thenReturn(2);
 
         servicioEliminar.ejecutar(3L, 7L);
 
-        verify(repositorio).eliminarLeccion(7L);
+        InOrder orden = inOrder(repositorio);
+        orden.verify(repositorio).eliminarLeccion(7L);
+        orden.verify(repositorio).actualizarContadorLecciones(3L, 2);
+    }
+
+    @Test
+    void reiniciaElContadorCuandoEliminaLaUltimaLeccion() {
+        when(dao.consultarLeccionPorId(7L)).thenReturn(dtoLeccion(7L, 3L));
+        when(dao.contarLeccionesPorEstudio(3L)).thenReturn(0);
+
+        servicioEliminar.ejecutar(3L, 7L);
+
+        verify(repositorio).actualizarContadorLecciones(3L, 0);
     }
 
     @Test
@@ -66,6 +80,7 @@ class ServicioGestionarLeccionEstudioTest {
         assertThrows(ExcepcionSinDatos.class, () -> servicioEliminar.ejecutar(3L, 7L));
 
         verify(repositorio, never()).eliminarLeccion(anyLong());
+        verify(repositorio, never()).actualizarContadorLecciones(anyLong(), anyInt());
     }
 
     private HistoricoLeccion nuevaLeccion(Long idLeccion, Long idEstudioBiblico) {

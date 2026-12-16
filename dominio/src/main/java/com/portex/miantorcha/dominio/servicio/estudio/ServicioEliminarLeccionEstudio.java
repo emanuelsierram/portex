@@ -22,5 +22,10 @@ public class ServicioEliminarLeccionEstudio {
         }
 
         this.repositorioEstudioBiblico.eliminarLeccion(idLeccion);
+        Integer cantidadLecciones = this.daoEstudioBiblico.contarLeccionesPorEstudio(idEstudioBiblico);
+        if (cantidadLecciones == null) {
+            throw new IllegalStateException("No fue posible calcular la cantidad de lecciones del estudio bíblico.");
+        }
+        this.repositorioEstudioBiblico.actualizarContadorLecciones(idEstudioBiblico, cantidadLecciones);
     }
 }
