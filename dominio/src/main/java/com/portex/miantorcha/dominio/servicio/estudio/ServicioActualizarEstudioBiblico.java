@@ -16,8 +16,12 @@ public class ServicioActualizarEstudioBiblico {
     }
 
     public void ejecutar(EstudioBiblico estudioBiblico) {
-        if (this.daoEstudioBiblico.consultarPorId(estudioBiblico.getId()) == null) {
+        var estudioExistente = this.daoEstudioBiblico.consultarPorId(estudioBiblico.getId());
+        if (estudioExistente == null) {
             throw new ExcepcionSinDatos("El estudio bíblico que intenta actualizar no existe.");
+        }
+        if (estudioBiblico.getLeccion() == null) {
+            estudioBiblico.setLeccion(estudioExistente.getLeccion());
         }
         this.repositorioEstudioBiblico.actualizar(estudioBiblico);
     }

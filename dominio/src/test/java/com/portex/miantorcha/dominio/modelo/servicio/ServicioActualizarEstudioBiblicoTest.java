@@ -9,7 +9,7 @@ import com.portex.miantorcha.dominio.servicio.estudio.ServicioActualizarEstudioB
 import com.portex.miantorcha.testdatabuilder.EstudioBiblicoTestDataBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
+import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,6 +33,7 @@ class ServicioActualizarEstudioBiblicoTest {
         // Arrange
         EstudioBiblico estudio = new EstudioBiblicoTestDataBuilder().build();
         DtoEstudioBiblico dtoExistente = new DtoEstudioBiblico();
+        dtoExistente.setLeccion(7);
 
         // El DAO simula que el estudio existe en la base de datos
         when(daoMock.consultarPorId(estudio.getId())).thenReturn(dtoExistente);
@@ -42,7 +43,9 @@ class ServicioActualizarEstudioBiblicoTest {
 
         // Assert
         verify(daoMock, times(1)).consultarPorId(estudio.getId());
-        verify(repositorioMock, times(1)).actualizar(estudio);
+        ArgumentCaptor<EstudioBiblico> estudioActualizado = ArgumentCaptor.forClass(EstudioBiblico.class);
+        verify(repositorioMock, times(1)).actualizar(estudioActualizado.capture());
+        assertEquals(7, estudioActualizado.getValue().getLeccion());
     }
 
     @Test
