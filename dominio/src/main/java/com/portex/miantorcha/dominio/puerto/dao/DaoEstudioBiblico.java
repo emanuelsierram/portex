@@ -30,4 +30,6 @@ public interface DaoEstudioBiblico {
     List<DtoHistoricoLeccion> consultarHistoricoPorEstudio(Long idEstudioBiblico);
 
     DtoHistoricoLeccion consultarLeccionPorId(Long idLeccion);
+
+    Integer contarLeccionesPorEstudio(Long idEstudioBiblico);
 }

@@ -79,4 +79,13 @@ public class DaoEstudioBiblicoMysql implements DaoEstudioBiblico {
                 .query(sql, parametros, new MapeoHistoricoLeccion());
         return resultados.isEmpty() ? null : resultados.get(0);
     }
+
+    @Override
+    public Integer contarLeccionesPorEstudio(Long idEstudioBiblico) {
+        String sql = "SELECT COUNT(1) FROM mi_antorcha.historico_lecciones " +
+                "WHERE id_estudio_biblico = :idEstudioBiblico";
+        MapSqlParameterSource parametros = new MapSqlParameterSource("idEstudioBiblico", idEstudioBiblico);
+        return this.jdbcTemplate.getNamedParameterJdbcTemplate()
+                .queryForObject(sql, parametros, Integer.class);
+    }
 }

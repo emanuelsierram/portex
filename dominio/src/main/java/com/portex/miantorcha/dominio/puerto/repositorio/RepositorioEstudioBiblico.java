@@ -13,4 +13,5 @@ public interface RepositorioEstudioBiblico {
     void registrarLeccion(HistoricoLeccion historicoLeccion);
     void actualizarLeccion(HistoricoLeccion historicoLeccion);
     void eliminarLeccion(Long idLeccion);
+    void actualizarContadorLecciones(Long idEstudioBiblico, Integer cantidadLecciones);
 }
