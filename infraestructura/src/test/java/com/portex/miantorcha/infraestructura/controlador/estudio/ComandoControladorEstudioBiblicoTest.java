@@ -11,8 +11,11 @@ import com.portex.miantorcha.infraestructura.controlador.comando.estudio.Comando
 import com.portex.miantorcha.infraestructura.controlador.comando.estudio.ManejadorActualizarEstudioBiblico;
 import com.portex.miantorcha.infraestructura.controlador.comando.estudio.ManejadorEliminarEstudioBiblico;
 import com.portex.miantorcha.infraestructura.controlador.comando.estudio.ManejadorRegistrarLeccion;
+import com.portex.miantorcha.infraestructura.controlador.comando.estudio.ManejadorActualizarLeccion;
+import com.portex.miantorcha.infraestructura.controlador.comando.estudio.ManejadorEliminarLeccion;
 import com.portex.miantorcha.dominio.modelo.dto.DtoMiembro;
 import com.portex.miantorcha.dominio.modelo.dto.DtoEstudioBiblico;
+import com.portex.miantorcha.dominio.modelo.dto.DtoHistoricoLeccion;
 import com.portex.miantorcha.dominio.puerto.dao.DaoEstudioBiblico;
 import com.portex.miantorcha.dominio.puerto.dao.DaoMiembro;
 import com.portex.miantorcha.testdatabuilder.ComandoEstudioBiblicoTestDataBuilder;
@@ -67,6 +70,12 @@ public class ComandoControladorEstudioBiblicoTest {
 
     @MockBean
     private ManejadorRegistrarLeccion manejadorRegistrarLeccion;
+
+    @MockBean
+    private ManejadorActualizarLeccion manejadorActualizarLeccion;
+
+    @MockBean
+    private ManejadorEliminarLeccion manejadorEliminarLeccion;
 
     @MockBean
     private DaoMiembro daoMiembro;
@@ -257,5 +266,94 @@ public class ComandoControladorEstudioBiblicoTest {
         .andExpect(status().isForbidden());
 
         verify(manejadorRegistrarLeccion, times(0)).ejecutar(any(ComandoHistoricoLeccion.class));
+    }
+
+    @Test
+    void actualizarLeccionExitoso() throws Exception {
+        Long idEstudio = 1L;
+        Long idLeccion = 2L;
+        DtoHistoricoLeccion leccion = new DtoHistoricoLeccion(
+                idLeccion, 1, idEstudio, LocalDateTime.now(), 99L, "Observación anterior");
+        DtoEstudioBiblico estudio = org.mockito.Mockito.mock(DtoEstudioBiblico.class);
+        DtoMiembro miembro = org.mockito.Mockito.mock(DtoMiembro.class);
+        when(daoEstudioBiblico.consultarLeccionPorId(idLeccion)).thenReturn(leccion);
+        when(daoEstudioBiblico.consultarPorId(idEstudio)).thenReturn(estudio);
+        when(estudio.getIdUsuarioAsignado()).thenReturn(20L);
+        when(daoMiembro.consultarPorUsuarioId("usuario-1")).thenReturn(miembro);
+        when(miembro.getId()).thenReturn(20L);
+
+        ComandoHistoricoLeccion comando = new ComandoHistoricoLeccion();
+        comando.setContadorSemana(2);
+        comando.setFechaEstudio(LocalDateTime.now());
+        comando.setIdActividad(100L);
+        comando.setObservacion("Observación actualizada");
+
+        mockMvc.perform(put("/api/estudios-biblicos/" + idEstudio + "/lecciones/" + idLeccion)
+                        .header("Authorization", "Bearer " + this.tokenUsuarioPrueba)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(comando)))
+                .andExpect(status().isOk());
+
+        verify(manejadorActualizarLeccion).ejecutar(any(ComandoHistoricoLeccion.class), eq(idEstudio), eq(idLeccion));
+    }
+
+    @Test
+    void eliminarLeccionExitoso() throws Exception {
+        Long idEstudio = 1L;
+        Long idLeccion = 2L;
+        DtoHistoricoLeccion leccion = new DtoHistoricoLeccion(
+                idLeccion, 1, idEstudio, LocalDateTime.now(), 99L, "Observación");
+        DtoEstudioBiblico estudio = org.mockito.Mockito.mock(DtoEstudioBiblico.class);
+        DtoMiembro miembro = org.mockito.Mockito.mock(DtoMiembro.class);
+        when(daoEstudioBiblico.consultarLeccionPorId(idLeccion)).thenReturn(leccion);
+        when(daoEstudioBiblico.consultarPorId(idEstudio)).thenReturn(estudio);
+        when(estudio.getIdUsuarioAsignado()).thenReturn(20L);
+        when(daoMiembro.consultarPorUsuarioId("usuario-1")).thenReturn(miembro);
+        when(miembro.getId()).thenReturn(20L);
+
+        mockMvc.perform(delete("/api/estudios-biblicos/" + idEstudio + "/lecciones/" + idLeccion)
+                        .header("Authorization", "Bearer " + this.tokenUsuarioPrueba))
+                .andExpect(status().isOk());
+
+        verify(manejadorEliminarLeccion).ejecutar(idEstudio, idLeccion);
+    }
+
+    @Test
+    void rechazarActualizarLeccionDeOtroEstudio() throws Exception {
+        Long idEstudio = 1L;
+        Long idLeccion = 2L;
+        DtoHistoricoLeccion leccion = new DtoHistoricoLeccion(
+                idLeccion, 1, 3L, LocalDateTime.now(), 99L, "Observación");
+        when(daoEstudioBiblico.consultarLeccionPorId(idLeccion)).thenReturn(leccion);
+
+        mockMvc.perform(put("/api/estudios-biblicos/" + idEstudio + "/lecciones/" + idLeccion)
+                        .header("Authorization", "Bearer " + this.tokenUsuarioPrueba)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new ComandoHistoricoLeccion())))
+                .andExpect(status().isForbidden());
+
+        verify(manejadorActualizarLeccion, times(0))
+                .ejecutar(any(ComandoHistoricoLeccion.class), eq(idEstudio), eq(idLeccion));
+    }
+
+    @Test
+    void rechazarEliminarLeccionDeOtroMiembro() throws Exception {
+        Long idEstudio = 1L;
+        Long idLeccion = 2L;
+        DtoHistoricoLeccion leccion = new DtoHistoricoLeccion(
+                idLeccion, 1, idEstudio, LocalDateTime.now(), 99L, "Observación");
+        DtoEstudioBiblico estudio = org.mockito.Mockito.mock(DtoEstudioBiblico.class);
+        DtoMiembro miembro = org.mockito.Mockito.mock(DtoMiembro.class);
+        when(daoEstudioBiblico.consultarLeccionPorId(idLeccion)).thenReturn(leccion);
+        when(daoEstudioBiblico.consultarPorId(idEstudio)).thenReturn(estudio);
+        when(estudio.getIdUsuarioAsignado()).thenReturn(20L);
+        when(daoMiembro.consultarPorUsuarioId("usuario-1")).thenReturn(miembro);
+        when(miembro.getId()).thenReturn(21L);
+
+        mockMvc.perform(delete("/api/estudios-biblicos/" + idEstudio + "/lecciones/" + idLeccion)
+                        .header("Authorization", "Bearer " + this.tokenUsuarioPrueba))
+                .andExpect(status().isForbidden());
+
+        verify(manejadorEliminarLeccion, times(0)).ejecutar(idEstudio, idLeccion);
     }
 }

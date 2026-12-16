@@ -1,6 +1,8 @@
 package com.portex.miantorcha.infraestructura.controlador.comando.miembro;
 
 import com.portex.compartido.aplicacion.ComandoRespuesta;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,13 +27,16 @@ public class ComandoControladorMiembro {
     }
 
     @PutMapping("/{id}")
-    public void actualizar(@PathVariable Long id, @RequestBody ComandoMiembro comando) {
+    @PreAuthorize("@seguridadMiembro.puedeGestionarPorId(#id, authentication)")
+    public void actualizar(@PathVariable Long id, @RequestBody ComandoMiembro comando,
+                           Authentication authentication) {
         comando.setId(id);
         manejadorActualizarMiembro.ejecutar(comando);
     }
 
     @DeleteMapping("/{id}")
-    public void eliminar(@PathVariable Long id) {
+    @PreAuthorize("@seguridadMiembro.puedeGestionarPorId(#id, authentication)")
+    public void eliminar(@PathVariable Long id, Authentication authentication) {
         manejadorEliminarMiembro.ejecutar(id);
     }
 }

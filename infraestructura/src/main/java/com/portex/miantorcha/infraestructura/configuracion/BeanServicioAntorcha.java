@@ -8,6 +8,8 @@ import com.portex.miantorcha.dominio.servicio.estudio.ServicioActualizarEstudioB
 import com.portex.miantorcha.dominio.servicio.estudio.ServicioCrearEstudioBiblico;
 import com.portex.miantorcha.dominio.servicio.estudio.ServicioEliminarEstudioBiblico;
 import com.portex.miantorcha.dominio.servicio.estudio.ServicioRegistrarLeccionEstudio;
+import com.portex.miantorcha.dominio.servicio.estudio.ServicioActualizarLeccionEstudio;
+import com.portex.miantorcha.dominio.servicio.estudio.ServicioEliminarLeccionEstudio;
 import com.portex.miantorcha.dominio.servicio.miembro.ServicioActualizarMiembro;
 import com.portex.miantorcha.dominio.servicio.miembro.ServicioCrearMiembro;
 import com.portex.miantorcha.dominio.servicio.miembro.ServicioEliminarMiembro;
@@ -79,5 +81,17 @@ public class BeanServicioAntorcha {
     @Bean
     public ServicioRegistrarLeccionEstudio servicioRegistrarLeccionEstudio(RepositorioEstudioBiblico repositorioEstudioBiblico, DaoEstudioBiblico daoEstudioBiblico) {
         return new ServicioRegistrarLeccionEstudio(repositorioEstudioBiblico, daoEstudioBiblico);
+    }
+
+    @Bean
+    public ServicioActualizarLeccionEstudio servicioActualizarLeccionEstudio(
+            RepositorioEstudioBiblico repositorioEstudioBiblico, DaoEstudioBiblico daoEstudioBiblico) {
+        return new ServicioActualizarLeccionEstudio(repositorioEstudioBiblico, daoEstudioBiblico);
+    }
+
+    @Bean
+    public ServicioEliminarLeccionEstudio servicioEliminarLeccionEstudio(
+            RepositorioEstudioBiblico repositorioEstudioBiblico, DaoEstudioBiblico daoEstudioBiblico) {
+        return new ServicioEliminarLeccionEstudio(repositorioEstudioBiblico, daoEstudioBiblico);
     }
 }

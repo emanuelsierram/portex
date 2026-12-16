@@ -70,6 +70,17 @@ class ClienteUsuarioTest {
     }
 
     @Test
+    void desactivarUsuarioEnviaPeticionPost() {
+        servidor.expect(requestTo("http://usuarios.test/usuarios/3010000000/desactivar"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess());
+
+        clienteUsuario.desactivar("3010000000");
+
+        servidor.verify();
+    }
+
+    @Test
     void eliminarRolEnviaPeticionDelete() {
         servidor.expect(requestTo("http://usuarios.test/usuarios/3010000000/roles/USER"))
                 .andExpect(method(HttpMethod.DELETE))

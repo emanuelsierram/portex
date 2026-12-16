@@ -68,4 +68,15 @@ public class DaoEstudioBiblicoMysql implements DaoEstudioBiblico {
 
         return this.jdbcTemplate.getNamedParameterJdbcTemplate().query(sql, parametros, new MapeoHistoricoLeccion());
     }
+
+    @Override
+    public DtoHistoricoLeccion consultarLeccionPorId(Long idLeccion) {
+        String sql = "SELECT id, contador_semana, id_estudio_biblico, fecha_estudio, id_actividad, observacion " +
+                "FROM mi_antorcha.historico_lecciones WHERE id = :idLeccion";
+
+        MapSqlParameterSource parametros = new MapSqlParameterSource("idLeccion", idLeccion);
+        List<DtoHistoricoLeccion> resultados = this.jdbcTemplate.getNamedParameterJdbcTemplate()
+                .query(sql, parametros, new MapeoHistoricoLeccion());
+        return resultados.isEmpty() ? null : resultados.get(0);
+    }
 }

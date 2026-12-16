@@ -11,4 +11,6 @@ public interface RepositorioEstudioBiblico {
     void eliminar(Long id);
 
     void registrarLeccion(HistoricoLeccion historicoLeccion);
+    void actualizarLeccion(HistoricoLeccion historicoLeccion);
+    void eliminarLeccion(Long idLeccion);
 }
