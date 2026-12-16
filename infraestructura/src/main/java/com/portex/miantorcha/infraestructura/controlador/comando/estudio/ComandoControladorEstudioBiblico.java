@@ -13,12 +13,21 @@ public class ComandoControladorEstudioBiblico {
     private final ManejadorEliminarEstudioBiblico manejadorEliminarEstudioBiblico;
 
     private final ManejadorRegistrarLeccion manejadorRegistrarLeccion;
+    private final ManejadorActualizarLeccion manejadorActualizarLeccion;
+    private final ManejadorEliminarLeccion manejadorEliminarLeccion;
 
-    public ComandoControladorEstudioBiblico(ManejadorCrearEstudioBiblico manejadorCrearEstudioBiblico, ManejadorActualizarEstudioBiblico manejadorActualizarEstudioBiblico, ManejadorEliminarEstudioBiblico manejadorEliminarEstudioBiblico, ManejadorRegistrarLeccion manejadorRegistrarLeccion) {
+    public ComandoControladorEstudioBiblico(ManejadorCrearEstudioBiblico manejadorCrearEstudioBiblico,
+                                            ManejadorActualizarEstudioBiblico manejadorActualizarEstudioBiblico,
+                                            ManejadorEliminarEstudioBiblico manejadorEliminarEstudioBiblico,
+                                            ManejadorRegistrarLeccion manejadorRegistrarLeccion,
+                                            ManejadorActualizarLeccion manejadorActualizarLeccion,
+                                            ManejadorEliminarLeccion manejadorEliminarLeccion) {
         this.manejadorCrearEstudioBiblico = manejadorCrearEstudioBiblico;
         this.manejadorActualizarEstudioBiblico = manejadorActualizarEstudioBiblico;
         this.manejadorEliminarEstudioBiblico = manejadorEliminarEstudioBiblico;
         this.manejadorRegistrarLeccion = manejadorRegistrarLeccion;
+        this.manejadorActualizarLeccion = manejadorActualizarLeccion;
+        this.manejadorEliminarLeccion = manejadorEliminarLeccion;
     }
 
     @PostMapping
@@ -42,5 +51,19 @@ public class ComandoControladorEstudioBiblico {
     @PreAuthorize("@seguridadEstudio.puedeConsultarLeccionesPorEstudio(#comando.idEstudioBiblico, authentication)")
     public ComandoRespuesta<Long> registrarLeccion(@RequestBody ComandoHistoricoLeccion comando) {
         return this.manejadorRegistrarLeccion.ejecutar(comando);
+    }
+
+    @PutMapping("/{idEstudioBiblico}/lecciones/{idLeccion}")
+    @PreAuthorize("@seguridadEstudio.puedeModificarLeccion(#idEstudioBiblico, #idLeccion, authentication)")
+    public void actualizarLeccion(@PathVariable Long idEstudioBiblico,
+                                  @PathVariable Long idLeccion,
+                                  @RequestBody ComandoHistoricoLeccion comando) {
+        this.manejadorActualizarLeccion.ejecutar(comando, idEstudioBiblico, idLeccion);
+    }
+
+    @DeleteMapping("/{idEstudioBiblico}/lecciones/{idLeccion}")
+    @PreAuthorize("@seguridadEstudio.puedeModificarLeccion(#idEstudioBiblico, #idLeccion, authentication)")
+    public void eliminarLeccion(@PathVariable Long idEstudioBiblico, @PathVariable Long idLeccion) {
+        this.manejadorEliminarLeccion.ejecutar(idEstudioBiblico, idLeccion);
     }
 }

@@ -28,4 +28,6 @@ public interface DaoEstudioBiblico {
     boolean existeTelefono(String telefonoPersona);
 
     List<DtoHistoricoLeccion> consultarHistoricoPorEstudio(Long idEstudioBiblico);
+
+    DtoHistoricoLeccion consultarLeccionPorId(Long idLeccion);
 }

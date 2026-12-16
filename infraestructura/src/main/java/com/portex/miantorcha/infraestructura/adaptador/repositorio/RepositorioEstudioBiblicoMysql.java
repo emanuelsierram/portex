@@ -49,4 +49,20 @@ public class RepositorioEstudioBiblicoMysql implements RepositorioEstudioBiblico
 
         this.jdbcTemplate.crear(historicoLeccion, sql);
     }
+
+    @Override
+    public void actualizarLeccion(HistoricoLeccion historicoLeccion) {
+        String sql = "UPDATE mi_antorcha.historico_lecciones SET contador_semana = :contadorSemana, " +
+                "fecha_estudio = :fechaEstudio, id_actividad = :idActividad, observacion = :observacion " +
+                "WHERE id = :id AND id_estudio_biblico = :idEstudioBiblico";
+
+        this.jdbcTemplate.actualizar(historicoLeccion, sql);
+    }
+
+    @Override
+    public void eliminarLeccion(Long idLeccion) {
+        String sql = "DELETE FROM mi_antorcha.historico_lecciones WHERE id = :idLeccion";
+        MapSqlParameterSource parametros = new MapSqlParameterSource("idLeccion", idLeccion);
+        this.jdbcTemplate.getNamedParameterJdbcTemplate().update(sql, parametros);
+    }
 }

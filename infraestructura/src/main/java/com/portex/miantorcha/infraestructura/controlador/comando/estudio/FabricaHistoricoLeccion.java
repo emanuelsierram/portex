@@ -8,10 +8,14 @@ import java.time.LocalDateTime;
 public class FabricaHistoricoLeccion {
 
     public HistoricoLeccion crear(ComandoHistoricoLeccion comando) {
+        return crear(comando, null, comando.getIdEstudioBiblico());
+    }
+
+    public HistoricoLeccion crear(ComandoHistoricoLeccion comando, Long idLeccion, Long idEstudioBiblico) {
         return new HistoricoLeccion(
-                null,
+                idLeccion,
                 comando.getContadorSemana(),
-                comando.getIdEstudioBiblico(),
+                idEstudioBiblico,
                 comando.getFechaEstudio() != null ? comando.getFechaEstudio() : LocalDateTime.now(),
                 comando.getIdActividad(),
                 comando.getObservacion()
