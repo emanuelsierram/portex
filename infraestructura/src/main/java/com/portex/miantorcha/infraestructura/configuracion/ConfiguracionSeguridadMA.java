@@ -38,6 +38,7 @@ public class ConfiguracionSeguridadMA {
                         .requestMatchers(HttpMethod.POST, "/miembros").permitAll()
                         .requestMatchers(HttpMethod.GET, "/miembros").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/miembros/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/ws").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/estudios-biblicos/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/estudios-biblicos/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/antorcha").authenticated()
