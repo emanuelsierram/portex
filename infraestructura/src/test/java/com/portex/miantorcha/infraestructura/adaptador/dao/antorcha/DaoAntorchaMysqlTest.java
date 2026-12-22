@@ -31,7 +31,7 @@ class DaoAntorchaMysqlTest {
                 "id BIGINT PRIMARY KEY, id_antorcha BIGINT NOT NULL, puntos_disponibles INT NOT NULL)");
         jdbcTemplate.update("INSERT INTO mi_antorcha.antorcha VALUES (1, 0, 'usuario-1')");
         jdbcTemplate.update("INSERT INTO mi_antorcha.niveles_antorcha VALUES (0, 0), (1, 100), (2, 200)");
-        jdbcTemplate.update("INSERT INTO mi_antorcha.historial_puntos_antorcha VALUES (1, 1, 70)");
+        jdbcTemplate.update("INSERT INTO mi_antorcha.historial_puntos_antorcha VALUES (1, 1, 49), (2, 1, 70)");
 
         dao = new DaoAntorchaMysql(
                 new CustomNamedParameterJdbcTemplate(new NamedParameterJdbcTemplate(dataSource)));
@@ -45,5 +45,6 @@ class DaoAntorchaMysqlTest {
         assertEquals(0, progreso.getNivel());
         assertEquals(0, progreso.getPuntosMinimosNivel());
         assertEquals(100, progreso.getPuntosSiguienteNivel());
+        assertEquals(49, progreso.getPuntosAnteriores());
     }
 }

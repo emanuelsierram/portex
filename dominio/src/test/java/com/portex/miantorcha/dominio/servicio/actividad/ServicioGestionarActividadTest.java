@@ -1,5 +1,6 @@
 package com.portex.miantorcha.dominio.servicio.actividad;
 
+import com.portex.miantorcha.dominio.modelo.AntorchaActualizada;
 import com.portex.miantorcha.dominio.modelo.dto.DtoActividad;
 import com.portex.miantorcha.dominio.modelo.dto.DtoAntorcha;
 import com.portex.miantorcha.dominio.modelo.dto.DtoProgresoAntorcha;
@@ -18,6 +19,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -62,6 +64,38 @@ class ServicioGestionarActividadTest {
         verify(repositorioHistoricoPuntos).registrar(ID_USUARIO, "ACTIVIDAD_HECHA",
                 idActividad.toString(), 6, 0);
         verify(servicioActualizarAntorcha).ejecutar(any());
+    }
+
+    @Test
+    void marcaLaNotificacionAlCruzarElPuntoMedioDelNivel() {
+        Long idActividad = 9L;
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.POR_HACER, LocalDate.now()));
+        when(repositorioHistoricoPuntos.registrar(ID_USUARIO, "ACTIVIDAD_HECHA",
+                idActividad.toString(), 1, 0)).thenReturn(true);
+        when(daoAntorcha.consultarProgresoAntorcha(ID_USUARIO))
+                .thenReturn(new DtoProgresoAntorcha(50, 0, 0, 100, 49));
+
+        servicio.cambiarEstado(actividad(idActividad, EstadoActividad.HECHO, LocalDate.now(), 1));
+
+        verify(servicioActualizarAntorcha).ejecutar(argThat(
+                (AntorchaActualizada actualizacion) -> actualizacion.isMitadNivelAlcanzada()));
+    }
+
+    @Test
+    void noMarcaLaNotificacionSiElPuntoMedioYaSeHabiaAlcanzado() {
+        Long idActividad = 10L;
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.POR_HACER, LocalDate.now()));
+        when(repositorioHistoricoPuntos.registrar(ID_USUARIO, "ACTIVIDAD_HECHA",
+                idActividad.toString(), 1, 0)).thenReturn(true);
+        when(daoAntorcha.consultarProgresoAntorcha(ID_USUARIO))
+                .thenReturn(new DtoProgresoAntorcha(56, 0, 0, 100, 50));
+
+        servicio.cambiarEstado(actividad(idActividad, EstadoActividad.HECHO, LocalDate.now(), 1));
+
+        verify(servicioActualizarAntorcha).ejecutar(argThat(
+                (AntorchaActualizada actualizacion) -> !actualizacion.isMitadNivelAlcanzada()));
     }
 
     @Test

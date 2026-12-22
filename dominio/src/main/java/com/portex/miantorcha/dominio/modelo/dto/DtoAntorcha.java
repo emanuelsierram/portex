@@ -11,18 +11,26 @@ public class DtoAntorcha {
     private Integer totalPuntos;
     private Integer porcentajeProgreso;
     private Integer puntosSiguienteNivel;
+    private boolean mitadNivelAlcanzada;
 
     public DtoAntorcha(Long id, Integer nivel, String idUsuario) {
-        this(id, nivel, idUsuario, 0, 0, null);
+        this(id, nivel, idUsuario, 0, 0, null, false);
     }
 
     public DtoAntorcha(Long id, Integer nivel, String idUsuario, Integer totalPuntos,
                        Integer porcentajeProgreso, Integer puntosSiguienteNivel) {
+        this(id, nivel, idUsuario, totalPuntos, porcentajeProgreso, puntosSiguienteNivel, false);
+    }
+
+    public DtoAntorcha(Long id, Integer nivel, String idUsuario, Integer totalPuntos,
+                       Integer porcentajeProgreso, Integer puntosSiguienteNivel,
+                       boolean mitadNivelAlcanzada) {
         this.id = id;
         this.nivel = nivel;
         this.idUsuario = idUsuario;
         this.totalPuntos = totalPuntos;
         this.porcentajeProgreso = porcentajeProgreso;
         this.puntosSiguienteNivel = puntosSiguienteNivel;
+        this.mitadNivelAlcanzada = mitadNivelAlcanzada;
     }
 }

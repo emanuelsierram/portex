@@ -53,7 +53,7 @@ public class DaoAntorchaMysql implements DaoAntorcha {
 
     @Override
     public DtoProgresoAntorcha consultarProgresoAntorcha(String idUsuario) {
-        String sql = "SELECT puntos.total_puntos, " +
+        String sql = "SELECT puntos.total_puntos, puntos.puntos_anteriores, " +
                 "COALESCE((SELECT nivel FROM mi_antorcha.niveles_antorcha " +
                 "WHERE puntos_minimos <= puntos.total_puntos ORDER BY puntos_minimos DESC LIMIT 1), 0) AS nivel, " +
                 "COALESCE((SELECT puntos_minimos FROM mi_antorcha.niveles_antorcha " +
@@ -64,7 +64,11 @@ public class DaoAntorchaMysql implements DaoAntorcha {
                 "AS puntos_siguiente_nivel " +
                 "FROM (SELECT COALESCE((SELECT puntos_disponibles " +
                 "FROM mi_antorcha.historial_puntos_antorcha " +
-                "WHERE id_antorcha = antorcha.id ORDER BY id DESC LIMIT 1), 0) AS total_puntos " +
+                "WHERE id_antorcha = antorcha.id ORDER BY id DESC LIMIT 1), 0) AS total_puntos, " +
+                "COALESCE((SELECT puntos_disponibles " +
+                "FROM mi_antorcha.historial_puntos_antorcha " +
+                "WHERE id_antorcha = antorcha.id ORDER BY id DESC LIMIT 1 OFFSET 1), 0) " +
+                "AS puntos_anteriores " +
                 "FROM mi_antorcha.antorcha antorcha WHERE id_usuario = :idUsuario) puntos";
         MapSqlParameterSource parametros = new MapSqlParameterSource("idUsuario", idUsuario);
         return jdbcTemplate.getNamedParameterJdbcTemplate().queryForObject(sql, parametros,
@@ -72,7 +76,8 @@ public class DaoAntorchaMysql implements DaoAntorcha {
                         rs.getInt("total_puntos"),
                         rs.getInt("nivel"),
                         rs.getInt("puntos_minimos_nivel"),
-                        rs.getObject("puntos_siguiente_nivel", Integer.class)));
+                        rs.getObject("puntos_siguiente_nivel", Integer.class),
+                        rs.getInt("puntos_anteriores")));
     }
 
     @Override
