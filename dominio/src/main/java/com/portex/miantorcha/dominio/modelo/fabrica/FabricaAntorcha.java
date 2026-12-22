@@ -12,9 +12,10 @@ public class FabricaAntorcha {
 
     public AntorchaActualizada crearActualizacion(DtoAntorcha actual, Integer nivel,
                                                   Integer totalPuntos, Integer porcentajeProgreso,
-                                                  Integer puntosSiguienteNivel) {
+                                                  Integer puntosSiguienteNivel,
+                                                  boolean mitadNivelAlcanzada) {
         Antorcha antorcha = crear(actual.getId(), nivel, actual.getIdUsuario());
         return new AntorchaActualizada(antorcha, totalPuntos, porcentajeProgreso,
-                puntosSiguienteNivel);
+                puntosSiguienteNivel, mitadNivelAlcanzada);
     }
 }

@@ -20,7 +20,7 @@ class ServicioActualizarAntorchaTest {
         ServicioActualizarAntorcha servicio = new ServicioActualizarAntorcha(repositorio, publicador);
         Antorcha antorcha = new Antorcha(1L, 2, "usuario-1");
 
-        servicio.ejecutar(new AntorchaActualizada(antorcha, 0, 0, null));
+        servicio.ejecutar(new AntorchaActualizada(antorcha, 0, 0, null, false));
 
         verify(repositorio).actualizar(antorcha);
         verify(publicador).publicar(any());

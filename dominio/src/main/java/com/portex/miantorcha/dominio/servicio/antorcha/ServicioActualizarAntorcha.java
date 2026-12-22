@@ -26,6 +26,7 @@ public class ServicioActualizarAntorcha {
                 actualizacion.getAntorcha().getIdUsuario(),
                 actualizacion.getTotalPuntos(),
                 actualizacion.getPorcentajeProgreso(),
-                actualizacion.getPuntosSiguienteNivel()));
+                actualizacion.getPuntosSiguienteNivel(),
+                actualizacion.isMitadNivelAlcanzada()));
     }
 }

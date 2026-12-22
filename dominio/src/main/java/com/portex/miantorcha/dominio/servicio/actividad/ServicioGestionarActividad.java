@@ -137,8 +137,15 @@ public class ServicioGestionarActividad {
                 Math.max(PORCENTAJE_PROGRESO_MINIMO, (total - progresoAntorcha.getPuntosMinimosNivel())
                         * PORCENTAJE_PROGRESO_MAXIMO
                 / (siguiente - progresoAntorcha.getPuntosMinimosNivel())));
+        boolean mitadNivelAlcanzada = false;
+        if (siguiente != null) {
+            int puntosMitadNivel = progresoAntorcha.getPuntosMinimosNivel()
+                    + (siguiente - progresoAntorcha.getPuntosMinimosNivel()) / 2;
+            mitadNivelAlcanzada = progresoAntorcha.getPuntosAnteriores() < puntosMitadNivel
+                    && total >= puntosMitadNivel;
+        }
         servicioActualizarAntorcha.ejecutar(fabricaAntorcha.crearActualizacion(
-                antorcha, nivel, total, progreso, siguiente));
+                antorcha, nivel, total, progreso, siguiente, mitadNivelAlcanzada));
     }
 
     private DtoActividad actividadPropia(Long id, String idUsuario) {
