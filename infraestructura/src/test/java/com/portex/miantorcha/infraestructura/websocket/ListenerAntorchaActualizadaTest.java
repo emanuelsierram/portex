@@ -6,6 +6,7 @@ import com.portex.miantorcha.infraestructura.websocket.evento.EventoAntorchaActu
 import com.portex.miantorcha.infraestructura.websocket.listener.ListenerAntorchaActualizada;
 import org.junit.jupiter.api.Test;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.messaging.simp.user.SimpUserRegistry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.eq;
@@ -18,7 +19,9 @@ class ListenerAntorchaActualizadaTest {
     @Test
     void enviaLaActualizacionSoloAlUsuarioDelEvento() {
         SimpMessagingTemplate messagingTemplate = mock(SimpMessagingTemplate.class);
-        ListenerAntorchaActualizada listener = new ListenerAntorchaActualizada(messagingTemplate);
+        SimpUserRegistry userRegistry = mock(SimpUserRegistry.class);
+        ListenerAntorchaActualizada listener = new ListenerAntorchaActualizada(
+                messagingTemplate, userRegistry);
         DtoAntorcha antorcha = new DtoAntorcha(1L, 2, "usuario-1");
 
         listener.manejar(new EventoAntorchaActualizada("usuario-1", antorcha));
