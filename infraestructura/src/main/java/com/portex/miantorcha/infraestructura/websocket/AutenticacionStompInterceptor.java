@@ -2,6 +2,8 @@ package com.portex.miantorcha.infraestructura.websocket;
 
 import com.portex.compartido.infraestructura.seguridad.FiltroIntrospeccionJwt;
 import com.portex.compartido.infraestructura.seguridad.ResultadoIntrospeccion;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.simp.stomp.StompCommand;
@@ -13,6 +15,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.Locale;
 
@@ -20,6 +23,7 @@ import java.util.Locale;
 public class AutenticacionStompInterceptor implements ChannelInterceptor {
 
     private static final String AUTHORIZATION = "Authorization";
+    private static final Logger LOGGER = LoggerFactory.getLogger(AutenticacionStompInterceptor.class);
     private final FiltroIntrospeccionJwt filtroIntrospeccionJwt;
 
     public AutenticacionStompInterceptor(FiltroIntrospeccionJwt filtroIntrospeccionJwt) {
@@ -64,7 +68,15 @@ public class AutenticacionStompInterceptor implements ChannelInterceptor {
                     null,
                     authorities
             ));
+            LOGGER.info("STOMP CONNECT autenticado: longitudPrincipal={}", resultado.usuario().length());
             return MessageBuilder.createMessage(message.getPayload(), accessor.getMessageHeaders());
+        }
+
+        if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
+            Principal principal = accessor.getUser();
+            LOGGER.info("STOMP SUBSCRIBE: destino={}, principalPresente={}, longitudPrincipal={}",
+                    accessor.getDestination(), principal != null,
+                    principal == null ? 0 : principal.getName().length());
         }
 
         return message;

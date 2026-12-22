@@ -13,6 +13,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class ListenerAntorchaActualizadaTest {
 
@@ -20,6 +21,7 @@ class ListenerAntorchaActualizadaTest {
     void enviaLaActualizacionSoloAlUsuarioDelEvento() {
         SimpMessagingTemplate messagingTemplate = mock(SimpMessagingTemplate.class);
         SimpUserRegistry userRegistry = mock(SimpUserRegistry.class);
+        when(userRegistry.getUsers()).thenReturn(java.util.Set.of());
         ListenerAntorchaActualizada listener = new ListenerAntorchaActualizada(
                 messagingTemplate, userRegistry);
         DtoAntorcha antorcha = new DtoAntorcha(1L, 2, "usuario-1");
