@@ -28,8 +28,8 @@ public class ListenerAntorchaActualizada {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void manejar(EventoAntorchaActualizada evento) {
         boolean usuarioConectado = userRegistry.getUser(evento.getIdUsuario()) != null;
-        LOGGER.info("Evento de antorcha tras commit: nivel={}, usuarioConectado={}",
-                evento.getAntorcha().getNivel(), usuarioConectado);
+        LOGGER.info("Evento de antorcha tras commit: nivel={}, usuarioConectado={}, usuariosActivos={}",
+                evento.getAntorcha().getNivel(), usuarioConectado, userRegistry.getUsers().size());
         messagingTemplate.convertAndSendToUser(
                 evento.getIdUsuario(),
                 DESTINO_ANTORCHA,
