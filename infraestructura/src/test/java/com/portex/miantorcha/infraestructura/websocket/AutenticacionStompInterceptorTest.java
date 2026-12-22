@@ -15,6 +15,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -42,6 +43,7 @@ public class AutenticacionStompInterceptorTest {
         Message<?> mensaje = mensajeConnect("Bearer " + token);
         Message<?> resultado = interceptor.preSend(mensaje, channel);
 
+        assertSame(mensaje, resultado);
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(resultado);
         assertNotNull(accessor.getUser());
         assertEquals(usuario, accessor.getUser().getName());
@@ -73,6 +75,7 @@ public class AutenticacionStompInterceptorTest {
 
     private Message<?> mensajeConnect(String authorization) {
         StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.CONNECT);
+        accessor.setLeaveMutable(true);
         if (authorization != null) {
             accessor.addNativeHeader("Authorization", authorization);
         }
