@@ -36,6 +36,7 @@ public class Miembro {
         validarObligatorio(apellidos, SE_DEBE_INGRESAR_APELLIDO);
         validarObligatorio(email, SE_DEBE_INGRESAR_EMAIL);
         validarRegex(email,REGEX_EMAIL_COMPLETO, SE_DEBE_INGRESAR_EMAIL_VALIDO);
+        validarObligatorio(perfil, "Se debe ingresar el perfil");
 
         this.id = id;
         this.usuarioId = usuarioId;
@@ -43,7 +44,7 @@ public class Miembro {
         this.apellidos = apellidos;
         this.email = email;
         this.telefono = telefono;
-        this.perfil = perfil;
+        this.perfil = PerfilMiembro.desdeValor(perfil).getValor();
         this.idGrupoPequeno = idGrupoPequeno;
         this.idAnciano = idAnciano;
         this.fechaCreacion = LocalDateTime.now();

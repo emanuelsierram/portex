@@ -36,6 +36,11 @@ public class MiembroTestDataBuilder {
         return this;
     }
 
+    public MiembroTestDataBuilder conPerfil(String perfil) {
+        this.perfil = perfil;
+        return this;
+    }
+
     public Miembro build() {
         return new Miembro(id, usuarioId, nombres, apellidos, email, telefono, perfil, idGrupoPequeno, idAnciano);
     }

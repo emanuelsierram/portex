@@ -15,6 +15,7 @@ public class MapeoTipoActividad implements RowMapper<DtoTipoActividad> {
                 rs.getString("codigo"),
                 rs.getString("nombre"),
                 rs.getInt("puntos"),
+                rs.getString("icono"),
                 rs.getBoolean("activo"));
     }
 }

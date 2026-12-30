@@ -18,7 +18,10 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -99,6 +102,112 @@ class ServicioGestionarActividadTest {
     }
 
     @Test
+    void permiteActualizarActividadHechaSiInformaIglesiaYAgregaObservaciones() {
+        Long idActividad = 11L;
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.HECHO, LocalDate.now()));
+        when(daoActividad.contarPorUsuarioYFecha(ID_USUARIO, LocalDate.now())).thenReturn(1);
+        Actividad actividad = new Actividad(idActividad, ID_USUARIO, 1L, "OTRO", "icono",
+                "Otro", EstadoActividad.HECHO, LocalDate.now(), true, "Compartido en iglesia", 1);
+
+        servicio.actualizarHecha(actividad);
+
+        verify(repositorioActividad).actualizar(actividad);
+        verify(repositorioHistoricoPuntos, never()).registrar(
+                anyString(), anyString(), anyString(), anyInt(), anyInt());
+    }
+
+    @Test
+    void permiteCrearLaQuintaActividadDelDia() {
+        LocalDate fecha = LocalDate.now();
+        when(daoActividad.contarPorUsuarioYFecha(ID_USUARIO, fecha)).thenReturn(4);
+        Actividad actividad = actividad(null, EstadoActividad.EN_PROCESO, fecha, 1);
+
+        servicio.crear(actividad);
+
+        verify(repositorioActividad).crear(actividad);
+    }
+
+    @Test
+    void rechazaCrearUnaSextaActividadEnElMismoDia() {
+        LocalDate fecha = LocalDate.now();
+        when(daoActividad.contarPorUsuarioYFecha(ID_USUARIO, fecha)).thenReturn(5);
+        Actividad actividad = actividad(null, EstadoActividad.EN_PROCESO, fecha, 1);
+
+        assertThrows(IllegalArgumentException.class, () -> servicio.crear(actividad));
+
+        verify(repositorioActividad, never()).crear(any());
+    }
+
+    @Test
+    void alActualizarNoCuentaLaActividadActualDentroDelLimiteDiario() {
+        Long idActividad = 15L;
+        LocalDate fecha = LocalDate.now();
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.POR_HACER, fecha));
+        when(daoActividad.contarPorUsuarioYFecha(ID_USUARIO, fecha)).thenReturn(5);
+        Actividad actividad = actividad(idActividad, EstadoActividad.EN_PROCESO, fecha, 1);
+
+        servicio.actualizar(actividad);
+
+        verify(repositorioActividad).actualizar(actividad);
+    }
+
+    @Test
+    void rechazaActualizarSiLaFechaDestinoYaTieneCincoActividades() {
+        Long idActividad = 16L;
+        LocalDate fechaActual = LocalDate.now().minusDays(1);
+        LocalDate fechaDestino = LocalDate.now();
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.POR_HACER, fechaActual));
+        when(daoActividad.contarPorUsuarioYFecha(ID_USUARIO, fechaDestino)).thenReturn(5);
+        Actividad actividad = actividad(idActividad, EstadoActividad.EN_PROCESO, fechaDestino, 1);
+
+        assertThrows(IllegalArgumentException.class, () -> servicio.actualizar(actividad));
+
+        verify(repositorioActividad, never()).actualizar(any());
+    }
+
+    @Test
+    void elEndpointRegularSigueRechazandoActualizarActividadHecha() {
+        Long idActividad = 12L;
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.HECHO, LocalDate.now()));
+        Actividad actividad = new Actividad(idActividad, ID_USUARIO, 1L, "OTRO", "icono",
+                "Otro", EstadoActividad.HECHO, LocalDate.now(), true, "Observación", 1);
+
+        assertThrows(IllegalArgumentException.class, () -> servicio.actualizar(actividad));
+
+        verify(repositorioActividad, never()).actualizar(any());
+    }
+
+    @Test
+    void rechazaActualizarActividadHechaSinInformarIglesia() {
+        Long idActividad = 13L;
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.HECHO, LocalDate.now()));
+        Actividad actividad = new Actividad(idActividad, ID_USUARIO, 1L, "OTRO", "icono",
+                "Otro", EstadoActividad.HECHO, LocalDate.now(), false, "Observación", 1);
+
+        assertThrows(IllegalArgumentException.class, () -> servicio.actualizarHecha(actividad));
+
+        verify(repositorioActividad, never()).actualizar(any());
+    }
+
+    @Test
+    void rechazaActualizarActividadQueNoEstaHechaPorElEndpointEspecializado() {
+        Long idActividad = 14L;
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.POR_HACER, LocalDate.now()));
+        Actividad actividad = new Actividad(idActividad, ID_USUARIO, 1L, "OTRO", "icono",
+                "Otro", EstadoActividad.HECHO, LocalDate.now(), true, "Observación", 1);
+
+        assertThrows(IllegalArgumentException.class, () -> servicio.actualizarHecha(actividad));
+
+        verify(repositorioActividad, never()).actualizar(any());
+    }
+
+    @Test
     void penalizaUnaActividadVencidaConCuatroPuntos() {
         LocalDate hoy = LocalDate.now();
         when(daoActividad.consultarPendientesVencidas(hoy)).thenReturn(List.of(
@@ -141,12 +250,12 @@ class ServicioGestionarActividadTest {
     }
 
     private DtoActividad actividadDto(Long id, EstadoActividad estado, LocalDate fecha) {
-        return new DtoActividad(id, ID_USUARIO, 1L, "OTRO", "Otro", null, estado.getValor(),
+        return new DtoActividad(id, ID_USUARIO, 1L, "OTRO", "Otro", "icono", null, estado.getValor(),
                 fecha, false, null);
     }
 
     private Actividad actividad(Long id, EstadoActividad estado, LocalDate fecha, int puntos) {
-        return new Actividad(id, ID_USUARIO, 1L, "OTRO", "Otro", estado,
+        return new Actividad(id, ID_USUARIO, 1L, "OTRO", "icono", "Otro", estado,
                 fecha, false, null, puntos);
     }
 }

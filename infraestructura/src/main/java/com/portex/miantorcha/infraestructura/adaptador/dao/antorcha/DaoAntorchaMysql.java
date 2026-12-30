@@ -17,6 +17,8 @@ public class DaoAntorchaMysql implements DaoAntorcha {
             "SELECT id, nivel, id_usuario FROM mi_antorcha.antorcha WHERE id = :id";
     private static final String SQL_CONSULTAR_POR_USUARIO_ID =
             "SELECT id, nivel, id_usuario FROM mi_antorcha.antorcha WHERE id_usuario = :idUsuario";
+    private static final String SQL_CONSULTAR_NIVEL =
+            "SELECT descripcion, icono FROM mi_antorcha.niveles_antorcha WHERE nivel = :nivel";
 
     private final CustomNamedParameterJdbcTemplate jdbcTemplate;
 
@@ -48,7 +50,13 @@ public class DaoAntorchaMysql implements DaoAntorcha {
         int progreso = siguiente == null ? 100 : Math.min(100, Math.max(0,
                 (total - progresoAntorcha.getPuntosMinimosNivel()) * 100
                         / (siguiente - progresoAntorcha.getPuntosMinimosNivel())));
-        return new DtoAntorcha(antorcha.getId(), nivel, idUsuario, total, progreso, siguiente);
+        MapSqlParameterSource parametrosNivel = new MapSqlParameterSource("nivel", nivel);
+        DtoNivelAntorcha detalleNivel = jdbcTemplate.getNamedParameterJdbcTemplate()
+                .queryForObject(SQL_CONSULTAR_NIVEL, parametrosNivel,
+                        (rs, rowNum) -> new DtoNivelAntorcha(
+                                rs.getString("descripcion"), rs.getString("icono")));
+        return new DtoAntorcha(antorcha.getId(), nivel, idUsuario, total, progreso, siguiente,
+                detalleNivel.descripcion, detalleNivel.icono);
     }
 
     @Override
@@ -91,5 +99,15 @@ public class DaoAntorchaMysql implements DaoAntorcha {
                 .addValue("fechaFin", fechaFin);
         return jdbcTemplate.getNamedParameterJdbcTemplate().query(sql, parametros,
                 (rs, rowNum) -> rs.getString("id_usuario"));
+    }
+
+    private static class DtoNivelAntorcha {
+        private final String descripcion;
+        private final String icono;
+
+        private DtoNivelAntorcha(String descripcion, String icono) {
+            this.descripcion = descripcion;
+            this.icono = icono;
+        }
     }
 }

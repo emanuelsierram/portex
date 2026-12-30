@@ -14,6 +14,7 @@ public class DtoActividad {
     private Long idTipoActividad;
     private String codigoTipoActividad;
     private String nombreTipoActividad;
+    private String iconoTipoActividad;
     private String descripcionOtro;
     private String estado;
     private LocalDate fechaRealizacion;

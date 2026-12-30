@@ -20,16 +20,24 @@ public class FabricaActividad {
 
     public Actividad crear(ComandoActividad comando, String idUsuario) {
         DtoTipoActividad tipo = tipoObligatorio(comando.getIdTipoActividad());
-        return new Actividad(null, idUsuario, tipo.getId(), tipo.getCodigo(),
+        return new Actividad(null, idUsuario, tipo.getId(), tipo.getCodigo(), tipo.getIcono(),
                 comando.getDescripcionOtro(), estadoPorFecha(comando.getFechaRealizacion()),
                 comando.getFechaRealizacion(), comando.getInformarObra(),
                 comando.getObservaciones(), tipo.getPuntos());
     }
 
     public Actividad actualizar(ComandoActividad comando, Long id, String idUsuario) {
+        return actualizar(comando, id, idUsuario, estadoPorFecha(comando.getFechaRealizacion()));
+    }
+
+    public Actividad actualizarHecha(ComandoActividad comando, Long id, String idUsuario) {
+        return actualizar(comando, id, idUsuario, EstadoActividad.HECHO);
+    }
+
+    private Actividad actualizar(ComandoActividad comando, Long id, String idUsuario, EstadoActividad estado) {
         DtoTipoActividad tipo = tipoObligatorio(comando.getIdTipoActividad());
-        return new Actividad(id, idUsuario, tipo.getId(), tipo.getCodigo(),
-                comando.getDescripcionOtro(), estadoPorFecha(comando.getFechaRealizacion()),
+        return new Actividad(id, idUsuario, tipo.getId(), tipo.getCodigo(), tipo.getIcono(),
+                comando.getDescripcionOtro(), estado,
                 comando.getFechaRealizacion(), comando.getInformarObra(),
                 comando.getObservaciones(), tipo.getPuntos());
     }
@@ -40,7 +48,7 @@ public class FabricaActividad {
         LocalDate fecha = estado == EstadoActividad.HECHO
                 && actual.getFechaRealizacion().isAfter(LocalDate.now())
                 ? LocalDate.now() : actual.getFechaRealizacion();
-        return new Actividad(id, idUsuario, tipo.getId(), tipo.getCodigo(),
+        return new Actividad(id, idUsuario, tipo.getId(), tipo.getCodigo(), tipo.getIcono(),
                 actual.getDescripcionOtro(), estado, fecha, actual.getInformarObra(),
                 actual.getObservaciones(), tipo.getPuntos());
     }
@@ -48,7 +56,7 @@ public class FabricaActividad {
     public Actividad consultar(Long id, String idUsuario) {
         DtoActividad actual = actividadPropia(id, idUsuario);
         DtoTipoActividad tipo = tipoObligatorio(actual.getIdTipoActividad());
-        return new Actividad(actual.getId(), idUsuario, tipo.getId(), tipo.getCodigo(),
+        return new Actividad(actual.getId(), idUsuario, tipo.getId(), tipo.getCodigo(), tipo.getIcono(),
                 actual.getDescripcionOtro(), EstadoActividad.desdeValor(actual.getEstado()),
                 actual.getFechaRealizacion(), actual.getInformarObra(),
                 actual.getObservaciones(), tipo.getPuntos());

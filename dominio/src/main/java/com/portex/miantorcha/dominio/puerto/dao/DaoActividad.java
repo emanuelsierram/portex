@@ -18,4 +18,6 @@ public interface DaoActividad {
 
     List<DtoActividad> consultarPendientesVencidas(LocalDate fecha);
 
+    int contarPorUsuarioYFecha(String idUsuario, LocalDate fecha);
+
 }

@@ -2,6 +2,7 @@ package com.portex.miantorcha.dominio.modelo.servicio;
 
 import com.portex.compartido.dominio.excepcion.ExcepcionDuplicidad;
 import com.portex.compartido.dominio.excepcion.ExcepcionValorObligatorio;
+import com.portex.compartido.dominio.excepcion.ExcepcionValorInvalido;
 import com.portex.miexperiencia.BasePrueba;
 import com.portex.miantorcha.dominio.modelo.entidad.Miembro;
 import com.portex.miantorcha.dominio.puerto.repositorio.RepositorioMiembro;
@@ -62,5 +63,21 @@ public class ServicioCrearMiembroTest {
         BasePrueba.assertThrows(builder::build,
                 ExcepcionValorObligatorio.class,
                 "Se debe ingresar el nombre");
+    }
+
+    @Test
+    public void validarPerfilNoPermitido() {
+        MiembroTestDataBuilder builder = new MiembroTestDataBuilder().conPerfil("ADMIN");
+
+        BasePrueba.assertThrows(builder::build,
+                ExcepcionValorInvalido.class,
+                "El perfil debe ser uno de: MIEMBRO, DIRECTOR_GP, LIDER, VISITA");
+    }
+
+    @Test
+    public void validarPerfilNormalizado() {
+        Miembro miembro = new MiembroTestDataBuilder().conPerfil("lider").build();
+
+        Assertions.assertEquals("LIDER", miembro.getPerfil());
     }
 }

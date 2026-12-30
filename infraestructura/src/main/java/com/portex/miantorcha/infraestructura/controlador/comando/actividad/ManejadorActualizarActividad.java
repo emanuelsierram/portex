@@ -23,6 +23,12 @@ public class ManejadorActualizarActividad {
     }
 
     @Transactional
+    public void actualizarHecha(Long id, ComandoActividad comando, Authentication authentication) {
+        servicioGestionarActividad.actualizarHecha(
+                fabricaActividad.actualizarHecha(comando, id, authentication.getName()));
+    }
+
+    @Transactional
     public void cambiarEstado(Long id, String estado, Authentication authentication) {
         EstadoActividad estadoActividad = EstadoActividad.desdeValor(estado);
         servicioGestionarActividad.cambiarEstado(fabricaActividad.cambiarEstado(id, authentication.getName(), estadoActividad));
