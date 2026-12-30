@@ -30,10 +30,10 @@ public class ConsultaControladorMiembro {
         return ResponseEntity.ok(this.manejadorListarMiembro.listar());
     }
 
-    @GetMapping("/{id}")
-    @PreAuthorize("@seguridadMiembro.puedeConsultarPorId(#id, authentication)")
-    public ResponseEntity<DtoMiembro> consultarPorId(@PathVariable Long id, Authentication authentication) {
-        DtoMiembro miembro = this.manejadorListarMiembro.consultarPorId(id);
+    @GetMapping("/{usuarioId}")
+    @PreAuthorize("@seguridadMiembro.puedeConsultarPorUsuarioId(#usuarioId, authentication)")
+    public ResponseEntity<DtoMiembro> consultarPorUsuarioId(@PathVariable String usuarioId, Authentication authentication) {
+        DtoMiembro miembro = this.manejadorListarMiembro.consultarPorUsuarioId(usuarioId);
         return miembro != null ? ResponseEntity.ok(miembro) : ResponseEntity.notFound().build();
     }
 }

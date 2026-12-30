@@ -19,7 +19,7 @@ public class ManejadorListarMiembro {
         return this.daoMiembro.listar();
     }
 
-    public DtoMiembro consultarPorId(Long id) {
-        return this.daoMiembro.consultarPorId(id);
+    public DtoMiembro consultarPorUsuarioId(String usuarioId) {
+        return this.daoMiembro.consultarPorUsuarioId(usuarioId);
     }
 }

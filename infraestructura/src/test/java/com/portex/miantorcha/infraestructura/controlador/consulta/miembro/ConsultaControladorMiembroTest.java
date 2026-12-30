@@ -32,18 +32,18 @@ class ConsultaControladorMiembroTest {
     }
 
     @Test
-    void consultarPorIdDebeDelegarAlManejador() {
+    void consultarPorUsuarioIdDebeDelegarAlManejador() {
         ManejadorListarMiembro manejador = Mockito.mock(ManejadorListarMiembro.class);
         DtoMiembro miembro = new DtoMiembro(2L, "u-2", "Maria", "Lopez", "maria@test.com", "3002223344", "miembro", 11L, 21L, LocalDateTime.now(), LocalDateTime.now());
-        when(manejador.consultarPorId(2L)).thenReturn(miembro);
+        when(manejador.consultarPorUsuarioId("u-2")).thenReturn(miembro);
 
         SeguridadMiembro seguridadMiembro = Mockito.mock(SeguridadMiembro.class);
         ConsultaControladorMiembro controlador = new ConsultaControladorMiembro(manejador, seguridadMiembro);
 
-        ResponseEntity<DtoMiembro> resultado = controlador.consultarPorId(2L, null);
+        ResponseEntity<DtoMiembro> resultado = controlador.consultarPorUsuarioId("u-2", null);
 
         assertEquals(2L, resultado.getBody().getId());
         assertEquals(200, resultado.getStatusCodeValue());
-        verify(manejador).consultarPorId(2L);
+        verify(manejador).consultarPorUsuarioId("u-2");
     }
 }
