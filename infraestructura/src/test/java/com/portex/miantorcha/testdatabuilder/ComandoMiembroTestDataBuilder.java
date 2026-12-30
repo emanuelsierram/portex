@@ -20,6 +20,11 @@ public class ComandoMiembroTestDataBuilder {
         this.perfil = "MIEMBRO";
     }
 
+    public ComandoMiembroTestDataBuilder conPerfil(String perfil) {
+        this.perfil = perfil;
+        return this;
+    }
+
     public ComandoMiembro build() {
         ComandoMiembro comando = new ComandoMiembro();
         comando.setNombres(this.nombres);
