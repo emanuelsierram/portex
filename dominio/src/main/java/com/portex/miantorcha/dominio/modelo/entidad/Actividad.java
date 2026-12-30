@@ -13,6 +13,7 @@ public class Actividad {
     private String idUsuario;
     private Long idTipoActividad;
     private String codigoTipoActividad;
+    private String iconoTipoActividad;
     private String descripcionOtro;
     private EstadoActividad estado;
     private LocalDate fechaRealizacion;
@@ -25,6 +26,7 @@ public class Actividad {
             String idUsuario,
             Long idTipoActividad,
             String codigoTipoActividad,
+            String iconoTipoActividad,
             String descripcionOtro,
             EstadoActividad estado,
             LocalDate fechaRealizacion,
@@ -48,6 +50,7 @@ public class Actividad {
         this.idUsuario = idUsuario;
         this.idTipoActividad = idTipoActividad;
         this.codigoTipoActividad = codigoTipoActividad;
+        this.iconoTipoActividad = iconoTipoActividad;
         this.descripcionOtro = descripcionOtro;
         this.estado = estado;
         this.fechaRealizacion = fechaRealizacion;

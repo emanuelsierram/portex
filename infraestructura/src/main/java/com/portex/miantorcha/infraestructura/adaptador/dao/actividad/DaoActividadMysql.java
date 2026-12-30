@@ -22,14 +22,14 @@ public class DaoActividadMysql implements DaoActividad {
     @Override
     public List<DtoTipoActividad> listarTiposActivos() {
         return jdbcTemplate.getNamedParameterJdbcTemplate().query(
-                "SELECT id, codigo, nombre, puntos, activo FROM mi_antorcha.tipos_actividad WHERE activo = TRUE ORDER BY id",
+                "SELECT id, codigo, nombre, puntos, icono, activo FROM mi_antorcha.tipos_actividad WHERE activo = TRUE ORDER BY id",
                 new MapeoTipoActividad());
     }
 
     @Override
     public DtoTipoActividad consultarTipoPorId(Long id) {
         List<DtoTipoActividad> tipos = jdbcTemplate.getNamedParameterJdbcTemplate().query(
-                "SELECT id, codigo, nombre, puntos, activo FROM mi_antorcha.tipos_actividad WHERE id = :id",
+                "SELECT id, codigo, nombre, puntos, icono, activo FROM mi_antorcha.tipos_actividad WHERE id = :id",
                 new MapSqlParameterSource("id", id), new MapeoTipoActividad());
         return tipos.isEmpty() ? null : tipos.get(0);
     }
@@ -57,7 +57,7 @@ public class DaoActividadMysql implements DaoActividad {
     }
 
     private String sqlBase() {
-        return "SELECT a.id, a.id_usuario, a.id_tipo_actividad, t.codigo, t.nombre, " +
+        return "SELECT a.id, a.id_usuario, a.id_tipo_actividad, t.codigo, t.nombre, t.icono, " +
                 "a.descripcion_otro, a.estado, a.fecha_realizacion, a.informar_obra, " +
                 "a.observaciones, a.puntos " +
                 "FROM mi_antorcha.actividades a " +

@@ -11,5 +11,6 @@ public class DtoTipoActividad {
     private String codigo;
     private String nombre;
     private Integer puntos;
+    private String icono;
     private Boolean activo;
 }

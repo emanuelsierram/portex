@@ -141,12 +141,12 @@ class ServicioGestionarActividadTest {
     }
 
     private DtoActividad actividadDto(Long id, EstadoActividad estado, LocalDate fecha) {
-        return new DtoActividad(id, ID_USUARIO, 1L, "OTRO", "Otro", null, estado.getValor(),
+        return new DtoActividad(id, ID_USUARIO, 1L, "OTRO", "Otro", "icono", null, estado.getValor(),
                 fecha, false, null);
     }
 
     private Actividad actividad(Long id, EstadoActividad estado, LocalDate fecha, int puntos) {
-        return new Actividad(id, ID_USUARIO, 1L, "OTRO", "Otro", estado,
+        return new Actividad(id, ID_USUARIO, 1L, "OTRO", "icono", "Otro", estado,
                 fecha, false, null, puntos);
     }
 }

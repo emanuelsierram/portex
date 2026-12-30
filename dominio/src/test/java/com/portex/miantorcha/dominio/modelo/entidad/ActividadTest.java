@@ -12,21 +12,21 @@ class ActividadTest {
     @Test
     void permiteActividadEnProceso() {
         assertDoesNotThrow(() -> new Actividad(
-                null, "usuario", 1L, "OTRO", "Actividad propia",
+                null, "usuario", 1L, "OTRO", "icono", "Actividad propia",
                 EstadoActividad.EN_PROCESO, LocalDate.now(), false, null, 1));
     }
 
     @Test
     void exigeObservacionesCuandoInformaAObra() {
         assertThrows(IllegalArgumentException.class, () -> new Actividad(
-                null, "usuario", 1L, "OTRO", "Actividad propia",
+                null, "usuario", 1L, "OTRO", "icono", "Actividad propia",
                 EstadoActividad.POR_HACER, LocalDate.now(), true, null, 1));
     }
 
     @Test
     void exigeDescripcionParaOtro() {
         assertThrows(IllegalArgumentException.class, () -> new Actividad(
-                null, "usuario", 1L, "OTRO", null,
+                null, "usuario", 1L, "OTRO", "icono", null,
                 EstadoActividad.POR_HACER, LocalDate.now(), false, null, 1));
     }
 }

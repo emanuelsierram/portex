@@ -16,6 +16,7 @@ public class MapeoActividad implements RowMapper<DtoActividad> {
                 rs.getLong("id_tipo_actividad"),
                 rs.getString("codigo"),
                 rs.getString("nombre"),
+                rs.getString("icono"),
                 rs.getString("descripcion_otro"),
                 rs.getString("estado"),
                 rs.getObject("fecha_realizacion", java.time.LocalDate.class),

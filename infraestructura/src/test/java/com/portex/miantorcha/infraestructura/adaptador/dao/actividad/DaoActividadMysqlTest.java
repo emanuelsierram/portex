@@ -27,12 +27,14 @@ class DaoActividadMysqlTest {
         jdbcTemplate.execute("DROP TABLE IF EXISTS mi_antorcha.actividades");
         jdbcTemplate.execute("DROP TABLE IF EXISTS mi_antorcha.tipos_actividad");
         jdbcTemplate.execute("CREATE TABLE mi_antorcha.tipos_actividad (" +
-                "id BIGINT PRIMARY KEY, codigo VARCHAR(60), nombre VARCHAR(150))");
+                "id BIGINT PRIMARY KEY, codigo VARCHAR(60), nombre VARCHAR(150), " +
+                "puntos INT, icono VARCHAR(500), activo BOOLEAN)");
         jdbcTemplate.execute("CREATE TABLE mi_antorcha.actividades (" +
                 "id BIGINT PRIMARY KEY, id_usuario VARCHAR(50), id_tipo_actividad BIGINT, " +
                 "descripcion_otro VARCHAR(250), estado VARCHAR(20), fecha_realizacion DATE, " +
                 "informar_obra BOOLEAN, observaciones VARCHAR(500), puntos INT)");
-        jdbcTemplate.update("INSERT INTO mi_antorcha.tipos_actividad VALUES (1, 'OTRO', 'Otra')");
+        jdbcTemplate.update("INSERT INTO mi_antorcha.tipos_actividad " +
+                "VALUES (1, 'OTRO', 'Otra', 1, 'icono-otro', TRUE)");
         insertarActividad(1, "POR_HACER", LocalDate.now().minusDays(1));
         insertarActividad(2, "POR_HACER", LocalDate.now());
         insertarActividad(3, "HECHO", LocalDate.now().minusDays(1));
@@ -48,6 +50,12 @@ class DaoActividadMysqlTest {
 
         assertEquals(1, vencidas.size());
         assertEquals(1L, vencidas.get(0).getId());
+        assertEquals("icono-otro", vencidas.get(0).getIconoTipoActividad());
+    }
+
+    @Test
+    void listaTipoActividadIncluyendoIcono() {
+        assertEquals("icono-otro", dao.listarTiposActivos().get(0).getIcono());
     }
 
     private void insertarActividad(long id, String estado, LocalDate fecha) {

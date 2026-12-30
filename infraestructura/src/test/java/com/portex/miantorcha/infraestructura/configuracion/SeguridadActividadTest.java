@@ -20,7 +20,7 @@ class SeguridadActividadTest {
     void permiteAlUsuarioGestionarSuActividad() {
         DaoActividad daoActividad = mock(DaoActividad.class);
         when(daoActividad.consultarPorId(10L)).thenReturn(
-                new DtoActividad(10L, "usuario-1", 1L, "OTRO", "Actividad",
+                new DtoActividad(10L, "usuario-1", 1L, "OTRO", "Actividad", "icono",
                         null, "POR_HACER", null, false, null));
         SeguridadActividad seguridad = new SeguridadActividad(daoActividad);
         Authentication autenticacion = authentication("usuario-1");
@@ -32,7 +32,7 @@ class SeguridadActividadTest {
     void rechazaActividadAjenaAunqueElUsuarioSeaAdmin() {
         DaoActividad daoActividad = mock(DaoActividad.class);
         when(daoActividad.consultarPorId(10L)).thenReturn(
-                new DtoActividad(10L, "usuario-1", 1L, "OTRO", "Actividad",
+                new DtoActividad(10L, "usuario-1", 1L, "OTRO", "Actividad", "icono",
                         null, "POR_HACER", null, false, null));
         SeguridadActividad seguridad = new SeguridadActividad(daoActividad);
         Authentication autenticacion = new UsernamePasswordAuthenticationToken(
@@ -45,7 +45,7 @@ class SeguridadActividadTest {
     void rechazaAdministradorAunqueLaActividadTengaSuUsuario() {
         DaoActividad daoActividad = mock(DaoActividad.class);
         when(daoActividad.consultarPorId(10L)).thenReturn(
-                new DtoActividad(10L, "usuario-admin", 1L, "OTRO", "Actividad",
+                new DtoActividad(10L, "usuario-admin", 1L, "OTRO", "Actividad", "icono",
                         null, "POR_HACER", null, false, null));
         SeguridadActividad seguridad = new SeguridadActividad(daoActividad);
         Authentication autenticacion = new UsernamePasswordAuthenticationToken(
