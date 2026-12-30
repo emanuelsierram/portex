@@ -47,7 +47,7 @@ public class ServicioGestionarActividad {
     }
 
     public Long crear(Actividad actividad) {
-        validarMaximoActividadesDelDia(actividad.getIdUsuario(), actividad.getFechaRealizacion(), null);
+        validarMaximoActividadesDelDia(actividad, null);
         return repositorioActividad.crear(actividad);
     }
 
@@ -56,7 +56,7 @@ public class ServicioGestionarActividad {
         if (EstadoActividad.HECHO.getValor().equals(actual.getEstado())) {
             throw new IllegalArgumentException("Una actividad HECHA no se puede editar");
         }
-        validarMaximoActividadesDelDia(actividad.getIdUsuario(), actividad.getFechaRealizacion(), actual);
+        validarMaximoActividadesDelDia(actividad, actual);
         boolean puntosActualizados = aplicarPenalizacionPorVencimiento(actual.getIdUsuario(), actual.getId(),
                 actual.getFechaRealizacion(), LocalDate.now());
         repositorioActividad.actualizar(actividad);
@@ -76,7 +76,7 @@ public class ServicioGestionarActividad {
             throw new IllegalArgumentException(
                     "Para actualizar una actividad HECHA debe informar a la iglesia y agregar observaciones");
         }
-        validarMaximoActividadesDelDia(actividad.getIdUsuario(), actividad.getFechaRealizacion(), actual);
+        validarMaximoActividadesDelDia(actividad, actual);
         repositorioActividad.actualizar(actividad);
     }
 
@@ -141,9 +141,15 @@ public class ServicioGestionarActividad {
                 idActividad.toString(), 0, PUNTOS_POR_ACTIVIDAD_VENCIDA);
     }
 
-    private void validarMaximoActividadesDelDia(String idUsuario, LocalDate fecha, DtoActividad actual) {
-        int cantidad = daoActividad.contarPorUsuarioYFecha(idUsuario, fecha);
-        if (actual != null && fecha.equals(actual.getFechaRealizacion())) {
+    private void validarMaximoActividadesDelDia(Actividad actividad, DtoActividad actual) {
+        if (actividad.getEstado() == EstadoActividad.HECHO) {
+            return;
+        }
+        int cantidad = daoActividad.contarNoHechasPorUsuarioYFecha(
+                actividad.getIdUsuario(), actividad.getFechaRealizacion());
+        if (actual != null
+                && !EstadoActividad.HECHO.getValor().equals(actual.getEstado())
+                && actividad.getFechaRealizacion().equals(actual.getFechaRealizacion())) {
             cantidad--;
         }
         if (cantidad >= MAX_ACTIVIDADES_POR_DIA) {
