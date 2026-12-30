@@ -39,6 +39,7 @@ class DaoActividadMysqlTest {
         insertarActividad(2, "POR_HACER", LocalDate.now());
         insertarActividad(3, "HECHO", LocalDate.now().minusDays(1));
         insertarActividad(4, "EN_PROCESO", LocalDate.now().plusDays(1));
+        insertarActividad(5, "HECHO", LocalDate.now());
 
         dao = new DaoActividadMysql(
                 new CustomNamedParameterJdbcTemplate(new NamedParameterJdbcTemplate(dataSource)));
@@ -60,9 +61,9 @@ class DaoActividadMysqlTest {
 
     @Test
     void cuentaActividadesPorUsuarioYFecha() {
-        assertEquals(1, dao.contarPorUsuarioYFecha("usuario-1", LocalDate.now()));
-        assertEquals(2, dao.contarPorUsuarioYFecha("usuario-1", LocalDate.now().minusDays(1)));
-        assertEquals(0, dao.contarPorUsuarioYFecha("usuario-2", LocalDate.now()));
+        assertEquals(1, dao.contarNoHechasPorUsuarioYFecha("usuario-1", LocalDate.now()));
+        assertEquals(1, dao.contarNoHechasPorUsuarioYFecha("usuario-1", LocalDate.now().minusDays(1)));
+        assertEquals(0, dao.contarNoHechasPorUsuarioYFecha("usuario-2", LocalDate.now()));
     }
 
     private void insertarActividad(long id, String estado, LocalDate fecha) {

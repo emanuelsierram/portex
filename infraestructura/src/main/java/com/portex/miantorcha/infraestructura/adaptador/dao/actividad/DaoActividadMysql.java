@@ -57,10 +57,10 @@ public class DaoActividadMysql implements DaoActividad {
     }
 
     @Override
-    public int contarPorUsuarioYFecha(String idUsuario, LocalDate fecha) {
+    public int contarNoHechasPorUsuarioYFecha(String idUsuario, LocalDate fecha) {
         Integer cantidad = jdbcTemplate.getNamedParameterJdbcTemplate().queryForObject(
                 "SELECT COUNT(*) FROM mi_antorcha.actividades " +
-                        "WHERE id_usuario = :idUsuario AND fecha_realizacion = :fecha",
+                        "WHERE id_usuario = :idUsuario AND fecha_realizacion = :fecha AND estado <> 'HECHO'",
                 new MapSqlParameterSource()
                         .addValue("idUsuario", idUsuario)
                         .addValue("fecha", fecha),
