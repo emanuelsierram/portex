@@ -1,6 +1,8 @@
 ALTER TABLE mi_antorcha.niveles_antorcha
-    ADD COLUMN descripcion VARCHAR(150) NOT NULL DEFAULT '',
-    ADD COLUMN icono VARCHAR(500) NOT NULL DEFAULT 'https://www.canva.com/design/DAHfKE7hut8/8i-PTOk8oPb1iJbttoJaug/view';
+    ADD COLUMN descripcion VARCHAR(150) NOT NULL DEFAULT '';
+
+ALTER TABLE mi_antorcha.niveles_antorcha
+    ADD COLUMN icono VARCHAR(500) NOT NULL DEFAULT 'https://raw.githubusercontent.com/emanuelsierram/portex-resources/4e50d00c46385710ce74ab44ac19383f9b31260e/assets/images/icons/antorcha-logo.svg';
 
 UPDATE mi_antorcha.niveles_antorcha
 SET descripcion = CASE nivel
