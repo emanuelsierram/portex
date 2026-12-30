@@ -58,6 +58,13 @@ class DaoActividadMysqlTest {
         assertEquals("icono-otro", dao.listarTiposActivos().get(0).getIcono());
     }
 
+    @Test
+    void cuentaActividadesPorUsuarioYFecha() {
+        assertEquals(1, dao.contarPorUsuarioYFecha("usuario-1", LocalDate.now()));
+        assertEquals(2, dao.contarPorUsuarioYFecha("usuario-1", LocalDate.now().minusDays(1)));
+        assertEquals(0, dao.contarPorUsuarioYFecha("usuario-2", LocalDate.now()));
+    }
+
     private void insertarActividad(long id, String estado, LocalDate fecha) {
         jdbcTemplate.update("INSERT INTO mi_antorcha.actividades " +
                         "(id, id_usuario, id_tipo_actividad, estado, fecha_realizacion, informar_obra, puntos) " +

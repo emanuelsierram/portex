@@ -56,6 +56,18 @@ public class DaoActividadMysql implements DaoActividad {
                 new MapSqlParameterSource("fecha", fecha), new MapeoActividad());
     }
 
+    @Override
+    public int contarPorUsuarioYFecha(String idUsuario, LocalDate fecha) {
+        Integer cantidad = jdbcTemplate.getNamedParameterJdbcTemplate().queryForObject(
+                "SELECT COUNT(*) FROM mi_antorcha.actividades " +
+                        "WHERE id_usuario = :idUsuario AND fecha_realizacion = :fecha",
+                new MapSqlParameterSource()
+                        .addValue("idUsuario", idUsuario)
+                        .addValue("fecha", fecha),
+                Integer.class);
+        return cantidad;
+    }
+
     private String sqlBase() {
         return "SELECT a.id, a.id_usuario, a.id_tipo_actividad, t.codigo, t.nombre, t.icono, " +
                 "a.descripcion_otro, a.estado, a.fecha_realizacion, a.informar_obra, " +

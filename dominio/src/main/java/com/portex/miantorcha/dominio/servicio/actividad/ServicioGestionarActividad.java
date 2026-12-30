@@ -17,6 +17,7 @@ import java.util.List;
 
 public class ServicioGestionarActividad {
 
+    private static final int MAX_ACTIVIDADES_POR_DIA = 5;
     private static final int PORCENTAJE_PROGRESO_MINIMO = 0;
     private static final int PORCENTAJE_PROGRESO_MAXIMO = 100;
     private static final int PUNTOS_POR_ACTIVIDAD_VENCIDA = 4;
@@ -46,6 +47,7 @@ public class ServicioGestionarActividad {
     }
 
     public Long crear(Actividad actividad) {
+        validarMaximoActividadesDelDia(actividad.getIdUsuario(), actividad.getFechaRealizacion(), null);
         return repositorioActividad.crear(actividad);
     }
 
@@ -54,6 +56,7 @@ public class ServicioGestionarActividad {
         if (EstadoActividad.HECHO.getValor().equals(actual.getEstado())) {
             throw new IllegalArgumentException("Una actividad HECHA no se puede editar");
         }
+        validarMaximoActividadesDelDia(actividad.getIdUsuario(), actividad.getFechaRealizacion(), actual);
         boolean puntosActualizados = aplicarPenalizacionPorVencimiento(actual.getIdUsuario(), actual.getId(),
                 actual.getFechaRealizacion(), LocalDate.now());
         repositorioActividad.actualizar(actividad);
@@ -73,6 +76,7 @@ public class ServicioGestionarActividad {
             throw new IllegalArgumentException(
                     "Para actualizar una actividad HECHA debe informar a la iglesia y agregar observaciones");
         }
+        validarMaximoActividadesDelDia(actividad.getIdUsuario(), actividad.getFechaRealizacion(), actual);
         repositorioActividad.actualizar(actividad);
     }
 
@@ -135,6 +139,16 @@ public class ServicioGestionarActividad {
         }
         return repositorioHistoricoPuntos.registrar(idUsuario, EVENTO_ACTIVIDAD_VENCIDA,
                 idActividad.toString(), 0, PUNTOS_POR_ACTIVIDAD_VENCIDA);
+    }
+
+    private void validarMaximoActividadesDelDia(String idUsuario, LocalDate fecha, DtoActividad actual) {
+        int cantidad = daoActividad.contarPorUsuarioYFecha(idUsuario, fecha);
+        if (actual != null && fecha.equals(actual.getFechaRealizacion())) {
+            cantidad--;
+        }
+        if (cantidad >= MAX_ACTIVIDADES_POR_DIA) {
+            throw new IllegalArgumentException("No se pueden tener más de 5 actividades en un día");
+        }
     }
 
     private void recalcularAntorcha(String idUsuario) {
