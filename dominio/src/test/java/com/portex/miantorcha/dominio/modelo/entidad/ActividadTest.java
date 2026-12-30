@@ -24,6 +24,13 @@ class ActividadTest {
     }
 
     @Test
+    void exigeObservacionesNoVaciasCuandoInformaAObra() {
+        assertThrows(IllegalArgumentException.class, () -> new Actividad(
+                null, "usuario", 1L, "OTRO", "icono", "Actividad propia",
+                EstadoActividad.HECHO, LocalDate.now(), true, "  ", 1));
+    }
+
+    @Test
     void exigeDescripcionParaOtro() {
         assertThrows(IllegalArgumentException.class, () -> new Actividad(
                 null, "usuario", 1L, "OTRO", "icono", null,

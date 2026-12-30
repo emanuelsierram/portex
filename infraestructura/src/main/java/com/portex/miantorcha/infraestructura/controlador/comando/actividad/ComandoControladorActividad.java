@@ -30,6 +30,13 @@ public class ComandoControladorActividad {
         manejadorActualizarActividad.actualizar(id, comando, authentication);
     }
 
+    @PutMapping("/{id}/hecha")
+    @PreAuthorize("@seguridadActividad.puedeGestionar(#id, authentication)")
+    public void actualizarHecha(@PathVariable Long id, @RequestBody ComandoActividad comando,
+                                Authentication authentication) {
+        manejadorActualizarActividad.actualizarHecha(id, comando, authentication);
+    }
+
     @PutMapping("/{id}/estado")
     @PreAuthorize("@seguridadActividad.puedeGestionar(#id, authentication)")
     public void cambiarEstado(@PathVariable Long id, @RequestBody ComandoActividad comando,

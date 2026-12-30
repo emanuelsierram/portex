@@ -18,7 +18,10 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -96,6 +99,60 @@ class ServicioGestionarActividadTest {
 
         verify(servicioActualizarAntorcha).ejecutar(argThat(
                 (AntorchaActualizada actualizacion) -> !actualizacion.isMitadNivelAlcanzada()));
+    }
+
+    @Test
+    void permiteActualizarActividadHechaSiInformaIglesiaYAgregaObservaciones() {
+        Long idActividad = 11L;
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.HECHO, LocalDate.now()));
+        Actividad actividad = new Actividad(idActividad, ID_USUARIO, 1L, "OTRO", "icono",
+                "Otro", EstadoActividad.HECHO, LocalDate.now(), true, "Compartido en iglesia", 1);
+
+        servicio.actualizarHecha(actividad);
+
+        verify(repositorioActividad).actualizar(actividad);
+        verify(repositorioHistoricoPuntos, never()).registrar(
+                anyString(), anyString(), anyString(), anyInt(), anyInt());
+    }
+
+    @Test
+    void elEndpointRegularSigueRechazandoActualizarActividadHecha() {
+        Long idActividad = 12L;
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.HECHO, LocalDate.now()));
+        Actividad actividad = new Actividad(idActividad, ID_USUARIO, 1L, "OTRO", "icono",
+                "Otro", EstadoActividad.HECHO, LocalDate.now(), true, "Observación", 1);
+
+        assertThrows(IllegalArgumentException.class, () -> servicio.actualizar(actividad));
+
+        verify(repositorioActividad, never()).actualizar(any());
+    }
+
+    @Test
+    void rechazaActualizarActividadHechaSinInformarIglesia() {
+        Long idActividad = 13L;
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.HECHO, LocalDate.now()));
+        Actividad actividad = new Actividad(idActividad, ID_USUARIO, 1L, "OTRO", "icono",
+                "Otro", EstadoActividad.HECHO, LocalDate.now(), false, "Observación", 1);
+
+        assertThrows(IllegalArgumentException.class, () -> servicio.actualizarHecha(actividad));
+
+        verify(repositorioActividad, never()).actualizar(any());
+    }
+
+    @Test
+    void rechazaActualizarActividadQueNoEstaHechaPorElEndpointEspecializado() {
+        Long idActividad = 14L;
+        when(daoActividad.consultarPorId(idActividad)).thenReturn(actividadDto(
+                idActividad, EstadoActividad.POR_HACER, LocalDate.now()));
+        Actividad actividad = new Actividad(idActividad, ID_USUARIO, 1L, "OTRO", "icono",
+                "Otro", EstadoActividad.HECHO, LocalDate.now(), true, "Observación", 1);
+
+        assertThrows(IllegalArgumentException.class, () -> servicio.actualizarHecha(actividad));
+
+        verify(repositorioActividad, never()).actualizar(any());
     }
 
     @Test

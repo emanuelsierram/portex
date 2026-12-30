@@ -62,6 +62,20 @@ public class ServicioGestionarActividad {
         }
     }
 
+    public void actualizarHecha(Actividad actividad) {
+        DtoActividad actual = actividadPropia(actividad.getId(), actividad.getIdUsuario());
+        if (!EstadoActividad.HECHO.getValor().equals(actual.getEstado())) {
+            throw new IllegalArgumentException("Este endpoint solo permite actualizar actividades HECHAS");
+        }
+        if (!Boolean.TRUE.equals(actividad.getInformarObra())
+                || actividad.getObservaciones() == null
+                || actividad.getObservaciones().trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Para actualizar una actividad HECHA debe informar a la iglesia y agregar observaciones");
+        }
+        repositorioActividad.actualizar(actividad);
+    }
+
     public void cambiarEstado(Actividad actividad) {
         DtoActividad actual = actividadPropia(actividad.getId(), actividad.getIdUsuario());
         EstadoActividad nuevoEstado = actividad.getEstado();

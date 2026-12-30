@@ -27,9 +27,17 @@ public class FabricaActividad {
     }
 
     public Actividad actualizar(ComandoActividad comando, Long id, String idUsuario) {
+        return actualizar(comando, id, idUsuario, estadoPorFecha(comando.getFechaRealizacion()));
+    }
+
+    public Actividad actualizarHecha(ComandoActividad comando, Long id, String idUsuario) {
+        return actualizar(comando, id, idUsuario, EstadoActividad.HECHO);
+    }
+
+    private Actividad actualizar(ComandoActividad comando, Long id, String idUsuario, EstadoActividad estado) {
         DtoTipoActividad tipo = tipoObligatorio(comando.getIdTipoActividad());
         return new Actividad(id, idUsuario, tipo.getId(), tipo.getCodigo(), tipo.getIcono(),
-                comando.getDescripcionOtro(), estadoPorFecha(comando.getFechaRealizacion()),
+                comando.getDescripcionOtro(), estado,
                 comando.getFechaRealizacion(), comando.getInformarObra(),
                 comando.getObservaciones(), tipo.getPuntos());
     }
