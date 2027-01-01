@@ -15,9 +15,14 @@ import com.portex.miantorcha.dominio.servicio.miembro.ServicioCrearMiembro;
 import com.portex.miantorcha.dominio.servicio.miembro.ServicioEliminarMiembro;
 import com.portex.miantorcha.dominio.servicio.antorcha.ServicioActualizarAntorcha;
 import com.portex.miantorcha.dominio.servicio.actividad.ServicioGestionarActividad;
+import com.portex.miantorcha.dominio.servicio.evento.ServicioActualizarEvento;
+import com.portex.miantorcha.dominio.servicio.evento.ServicioCrearEvento;
+import com.portex.miantorcha.dominio.servicio.evento.ServicioEliminarEvento;
 import com.portex.miantorcha.dominio.puerto.dao.DaoActividad;
+import com.portex.miantorcha.dominio.puerto.dao.DaoEvento;
 import com.portex.miantorcha.dominio.puerto.notificador.PublicadorAntorcha;
 import com.portex.miantorcha.dominio.puerto.repositorio.RepositorioAntorcha;
+import com.portex.miantorcha.dominio.puerto.repositorio.RepositorioEvento;
 import com.portex.miantorcha.dominio.puerto.repositorio.RepositorioHistoricoPuntos;
 import com.portex.miantorcha.dominio.modelo.fabrica.FabricaAntorcha;
 import org.springframework.context.annotation.Bean;
@@ -48,6 +53,23 @@ public class BeanServicioAntorcha {
             FabricaAntorcha fabricaAntorcha) {
         return new ServicioGestionarActividad(daoActividad, daoAntorcha, repositorioActividad,
                 repositorioHistoricoPuntos, servicioActualizarAntorcha, fabricaAntorcha);
+    }
+
+    @Bean
+    public ServicioCrearEvento servicioCrearEvento(DaoEvento daoEvento, RepositorioEvento repositorioEvento) {
+        return new ServicioCrearEvento(daoEvento, repositorioEvento);
+    }
+
+    @Bean
+    public ServicioActualizarEvento servicioActualizarEvento(DaoEvento daoEvento,
+                                                               RepositorioEvento repositorioEvento) {
+        return new ServicioActualizarEvento(daoEvento, repositorioEvento);
+    }
+
+    @Bean
+    public ServicioEliminarEvento servicioEliminarEvento(DaoEvento daoEvento,
+                                                           RepositorioEvento repositorioEvento) {
+        return new ServicioEliminarEvento(daoEvento, repositorioEvento);
     }
 
     @Bean

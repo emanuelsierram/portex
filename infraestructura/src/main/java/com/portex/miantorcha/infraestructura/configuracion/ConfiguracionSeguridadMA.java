@@ -29,7 +29,7 @@ public class ConfiguracionSeguridadMA {
         http
                 // Indicamos que esta cadena SOLO aplica para las rutas de Mi Antorcha
                 .securityMatcher("/miembros/**", "/api/estudios-biblicos/**", "/api/antorcha/**",
-                        "/api/actividades/**", "/ws/**")
+                        "/api/actividades/**", "/api/eventos/**", "/ws/**")
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -43,6 +43,8 @@ public class ConfiguracionSeguridadMA {
                         .requestMatchers(HttpMethod.GET, "/api/estudios-biblicos/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/antorcha").authenticated()
                         .requestMatchers("/api/actividades/**").hasRole("USER")
+                        .requestMatchers(HttpMethod.GET, "/api/eventos").permitAll()
+                        .requestMatchers("/api/eventos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/estudios-biblicos/lecciones").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/estudios-biblicos/**").authenticated()
                         .anyRequest().authenticated()
